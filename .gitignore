@@ -6,3 +6,6 @@ __pycache__/
 .Python
 env/
 venv/
+
+# FE-2 dataset
+FE-2/dataset/
