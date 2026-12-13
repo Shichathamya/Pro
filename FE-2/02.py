@@ -1,44 +1,46 @@
 """
 02.py - แบ่ง window และสกัด feature แยกตาม domain และกลุ่มฟีเจอร์
 
-Input : ไฟล์เดียวจาก FE/output/raw/ (จาก 01.py) เช่น 97_DE.csv, 294_BA.csv  คอลัมน์ time, value
+Input : ไฟล์เดียวจาก output/raw/ (จาก 01.py) เช่น 97_DE.csv, 294_BA.csv  คอลัมน์ time, value
         เลือกที่ RAW_FILE ด้านล่าง หรือระบุตอนรัน:  python 02.py 294_DE.csv
-Output: FE/output/features/<ชื่อไฟล์>_time_features.csv             Time domain
-        FE/output/features/<ชื่อไฟล์>_frequency_features.csv        Frequency domain
-        FE/output/features/<ชื่อไฟล์>_time_frequency_features.csv   Time-frequency domain
-        FE/output/features/<ชื่อไฟล์>_all_features.csv              ทุก domain รวมกัน
-        FE/output/features/<ชื่อไฟล์>_feature_groups.csv            feature -> domain -> กลุ่ม
-        1 แถว = 1 window, ชื่อคอลัมน์นำหน้าด้วยช่อง เช่น DE_T4_rms, DE_EN2_env_rms
+Output: output/features/<ชื่อไฟล์>_time_features.csv             Time domain
+        output/features/<ชื่อไฟล์>_frequency_features.csv        Frequency domain
+        output/features/<ชื่อไฟล์>_time_frequency_features.csv   Time-frequency domain
+        output/features/<ชื่อไฟล์>_all_features.csv              ทุก domain รวมกัน
+        output/features/<ชื่อไฟล์>_feature_groups.csv            feature -> domain -> category -> กลุ่ม
+        1 แถว = 1 window, ชื่อคอลัมน์นำหน้าด้วยช่อง เช่น DE_T3_rms, DE_TS1_ar_a1
         ใน 03.py และ 04.py ให้ตั้ง STEM = "<ชื่อไฟล์>" เช่น STEM = "97_DE"
 
-รหัส feature: T, F = Sánchez et al. (2024) | TR = Trend | EN = Envelope | CF = Characteristic frequency
-              TF = Time-frequency
+============================== TIME DOMAIN ==============================
+จัดกลุ่มตาม Ahmed & Nandi (2020) Condition Monitoring with Vibration Signals, Ch. 3, Fig. 3.3
 
-============================== TIME DOMAIN (118) ==============================
-Statistical (94)
-  T1 Mean, T2 Variance, T3 STD, T4 RMS, T5 Max, T6 Kurtosis, T7 Skewness,
-  T8 Energy operator, T9 Mean abs., T10 SRAV, T11 Shape factor, T12 Impulse factor,
-  T13 Crest factor, T14 Clearance factor, T15 CPT1, T16 CPT2, T17 CPT3, T18 MSE,
-  T19 LLR, T20 SDIF, T21 FIFTHM, T22 SIXTHM, T23 NM, T24 KTHCM, T25 Pulse index,
-  T26 Margin index, T27 MDR, T29 Min, T30 Peak, T31 Peak to peak,
-  T32 Hist. lower bound, T33 Hist. upper bound, T34 Latitude factor, T35 NNNL,
-  T36 Waveform indicators, T42 Slope sign change, T43 Zero crossing, T44 Wilson amplitude,
-  T45 MYOP, T47 Log detector, T49 Energy, T50 Integrated signal, T51 MMAV1, T52 MMAV2,
-  T55 RSSQ, T56 WSSRA, T57 Log RMS, T58 CVS, T61 V-ORDER 3, T64 TM, T65 ACF, T66 ADF,
-  T67 NROT, T70 MSBP, T71 NRZDIN, T72 Rpm, T73 Rvm, T75 NPP, T76 Sm, T77 PC, T78 PSF,
-  T80 Rp, T81 SFP, T84 Mean of inflection points, T85 NRZISO, T87 AGGA, T88 C3, T89 CAM,
-  T90 CBM, T91 FLOM, T92 FLOMIN, T93 HD, T94 HDMAX, T95 HDMIN, T96 LSD, T97 LLOM,
-  T98 LLOMIN, T99 LSAM, T100 LSBM, T102 PRDAD, T103 PRVAV, T104 RC, T105 RBRS,
-  T106 SORDP, T107 SORV, T108 Factor B, T109 Talaf, T110 Thikat, T111 Siana,
-  T112 Inthar, T116 SSI, T117 LAT, T122 INDI, T123 Factor A
-Entropy (5)
-  T37 Shannon entropy, T38 Log energy entropy, T39 Threshold entropy, T40 Sure entropy,
-  T41 Norm entropy
-Trend / Rate of change (19)
-  T28 DVARV, T46 Wavelength, T48 MA, T59 AAC, T62 MFL, T63 DASDV, T68 SOP,
-  T69 meanWavelength, T79 RLP, T82 SlopeRMS, T83 SMR, T86 WF, T101 MSDC,
-  TR1 Linear slope, TR2 Trend R2, TR3 Max rate of rise, TR4 Max rate of fall,
-  TR5 Half-window mean change, TR6 Half-window RMS change
+Statistical functions (T, 28)                                         
+  T1 Peak amplitude, T2 Mean amplitude, T3 RMS, T4 Peak-to-peak,      
+  T5 Crest factor, T6 Variance, T7 STD, T8 Standard error,             
+  T9 Zero crossing, T10 Wavelength, T11 Willison amplitude,            
+  T12 Slope sign change, T13 Impulse factor, T14 Margin factor,        
+  T15 Shape factor, T16 Clearance factor, T17 Skewness, T18 Kurtosis,   
+  T19–T23 Higher-order moments HOM5–HOM9,                               
+  T24 Cumulant CU3, T25 Cumulant CU4,                                   
+  T26 Histogram lower bound, T27 Histogram upper bound, T28 Entropy     
+
+Advanced techniques
+  Time synchronous averaging (TSA, 6)  ต้องมี rpm                        3.3
+    TSA1 TSA energy ratio, TSA2 RES NA4, TSA3 RES NA4*, TSA4 DIFS FM4, TSA5 DIFS M6A, TSA6 DIFS M8A
+  Time series regressive models (TS)                                    3.4
+    AR(p) สัมประสิทธิ์ a1..ap + noise ratio, MA(q) b1..bq, ARMA(p,q), ARIMA(p,d,q)
+    (ค่าเริ่มต้น AR(4), MA(2), ARMA(2,1), ARIMA(1,1,1) -> 12 features)
+  Filter-based methods (FB, 8)                                          3.5
+    Demodulation: FB1 AM index, FB2 Instantaneous freq. mean, FB3 Instantaneous freq. STD
+    Prony model : FB4 Dominant mode frequency, FB5 Dominant mode damping, FB6 Prony fit error
+    ANC (single-sensor / adaptive line enhancer): FB7 Periodic power ratio, FB8 Residual kurtosis
+  Stochastic parameter techniques (SP, 5)                                3.6
+    Chaos: SP1 Largest Lyapunov exponent | Correlation: SP2 Correlation dimension
+    Thresholding: SP3 Hard-threshold energy ratio, SP4 Soft-threshold energy ratio, SP5 Coefficients above threshold
+  Blind source separation (3.7): ไม่สกัด เพราะต้องใช้หลายเซนเซอร์พร้อมกัน และเป็นขั้นเตรียมสัญญาณ ไม่ใช่ feature
+
+ตัดออกจากเวอร์ชันก่อน (ไม่อยู่ในรูป): feature ของ Sánchez ที่ไม่ตรงกับหัวข้อในรูป, กลุ่ม Trend / Rate of change,
+Entropy อื่นนอกจาก Shannon และ Normal/Weibull negative log-likelihood (3.2.20 ไม่อยู่ในรูป)
 
 ============================ FREQUENCY DOMAIN (54) ============================
 Frequency (36)
@@ -71,7 +73,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.linalg import solve_toeplitz
 from scipy.signal import butter, hilbert, sosfiltfilt, stft
+from scipy.spatial.distance import cdist
 
 try:
     import pywt                                    # pip install PyWavelets
@@ -81,7 +85,7 @@ except ImportError:
 # ---------------- ตั้งค่า ----------------
 BASE_DIR = Path(__file__).resolve().parent
 RAW_DIR = BASE_DIR / "output" / "raw"
-RAW_FILE = "294_BA.csv"    # เลือก 1 ไฟล์ใน output/raw เช่น "97_DE.csv", "97_FE.csv", "294_BA.csv"
+RAW_FILE = "20240608_CSPEED.csv"    # เลือก 1 ไฟล์ใน output/raw เช่น "97_DE.csv", "97_FE.csv", "294_BA.csv"
 OUT_DIR = BASE_DIR / "output" / "features"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -91,27 +95,47 @@ WINDOW_POINTS = 2048    # ใช้เมื่อ WINDOW_FRACTION = None (2048 
 OVERLAP = 0.0           # 0 = ไม่ซ้อนทับ (ลดปัญหา data leakage ตอนแบ่ง train/test)
 MAX_MISSING = 0.2       # ข้าม window ที่มีค่าหายเกินสัดส่วนนี้
 
-# ---- พารามิเตอร์ของ feature ----
-THRESHOLD_MODE = "absolute"   # "absolute" = ใช้ค่า p ตามบทความตรง ๆ (หน่วยเดียวกับสัญญาณ เช่น g)
-                              # "std"      = ใช้ p × STD ของ window (ปรับตามขนาดสัญญาณ)
-WAMP_P = 0.2            # T44 Wilson amplitude (บทความ p = 0.2)
-MYOP_P = 0.2            # T45 MYOP (บทความ p = 0.2)
-SSC_P = 0.0             # T42 Slope sign change (บทความไม่ระบุค่า p)
-ENT_P = 0.2             # T39 Threshold entropy, T40 Sure entropy (บทความ p = 0.2)
-NORM_P = 0.2            # T41 Norm entropy (บทความ p = 0.2)
-TM_M = 3                # T64 Higher order temporal moment (บทความ m = 3)
-NROT_RATIO = 0.7        # T67 High spot count (บทความ 70% ของค่าสูงสุด)
-# ---- พารามิเตอร์ที่บทความไม่ระบุ (ใช้ค่าเริ่มต้นแบบ tsfresh) ----
-AGGA_LAG = 1            # T87 lag ของ autocorrelation
-C3_LAG = 1              # T88 lag ของ C3
-LSD_R = 0.25            # T96 Large standard deviation: STD > r·(max − min)
-RBRS_R = 1.0            # T105 Ratio beyond r sigma
-RC_LB, RC_UB = -1.0, 1.0  # T104 Range count: นับจุดที่ lb ≤ y < ub
-ROLLOFF = 0.85          # F45 Spectral rolloff (บทความใช้ 0.85)
+# ---- Statistical functions (3.2) ----
+THRESHOLD_MODE = "absolute"   # "absolute" = ใช้ค่า τ ตรง ๆ (หน่วยเดียวกับสัญญาณ)
+                              # "std"      = ใช้ τ × STD ของ window (ปรับตามขนาดสัญญาณ)
+WAMP_P = 0.2            # T11 Willison amplitude: τ
+SSC_P = 0.0             # T12 Slope sign change: τ
+HOC_NORMALIZE = True    # T24–T25: ปรับสัญญาณเป็น mean 0, variance 1 ก่อนคำนวณ cumulant (หนังสือแนะนำ)
+ENT_BINS = 64           # T28: จำนวนช่อง histogram ที่ใช้ประมาณความน่าจะเป็น
+
+# ---- Time synchronous averaging (3.3) ----
+TSA_MIN_REVS = 3        # ต้องมีอย่างน้อยกี่รอบใน window จึงคำนวณ TSA
+REGULAR_ORDERS = [1, 2, 3]   # order ของความถี่หมุนที่ถือเป็น "regular" และตัดออกเพื่อสร้าง DIFS
+GEAR_TEETH = None       # จำนวนฟันเฟือง (ถ้ามี) -> ตัด mesh order และ sideband ±1 เพิ่ม
+MESH_HARMONICS = 2      # ตัด mesh harmonic 1..ค่านี้
+
+# ---- Time series regressive models (3.4) ----
+AR_ORDER = 4            # AR(p)
+MA_ORDER = 2            # MA(q)
+ARMA_ORDER = (2, 1)     # ARMA(p, q)
+ARIMA_ORDER = (1, 1, 1) # ARIMA(p, d, q)
+HR_LONG_AR = 20         # อันดับ AR ยาวที่ใช้ประมาณ noise ในวิธี Hannan–Rissanen (MA/ARMA/ARIMA)
+
+# ---- Filter-based methods (3.5) ----
+PRONY_ORDER = 16        # จำนวน mode ของ Prony model
+PRONY_N = 512           # ใช้กี่จุดแรกของ window ในการ fit Prony
+ANC_TAPS = 32           # ความยาว adaptive filter
+ANC_DELAY = 10          # delay ของ reference (ALE) ต้องยาวกว่าความยาวที่ noise ยังสัมพันธ์กัน
+ANC_MU = 0.01           # step size ของ NLMS
+
+# ---- Stochastic parameter techniques (3.6) ----
+SP_N = 1000             # ใช้กี่จุดแรกของ window (Lyapunov และ correlation dimension ใช้เวลา O(N²))
+EMB_DIM = 5             # embedding dimension
+EMB_TAU = None          # time delay (จุด), None = หาเองจาก autocorrelation < 1/e
+EMB_TAU_MAX = 50
+THEILER = 10            # ไม่นับคู่จุดที่อยู่ใกล้กันในเวลาน้อยกว่าค่านี้
+LLE_STEPS = 20          # จำนวนก้าวที่ติดตามการแยกตัวของเพื่อนบ้าน (Rosenstein)
+TH_LEVEL = 4            # ระดับ wavelet decomposition สำหรับ thresholding (ใช้ WP_WAVELET)
 
 # ---- Envelope ----
 ENV_BAND = None         # ช่วงความถี่ก่อนทำ envelope เช่น (2000, 5000) Hz, None = ไม่กรอง
 ENV_FMAX = 500          # Hz ดู envelope spectrum ไม่เกินความถี่นี้ (EN6–EN8)
+ROLLOFF = 0.85          # F45 Spectral rolloff (บทความใช้ 0.85)
 
 # ---- Characteristic frequency ----
 RPM_DEFAULT = None      # ใช้เมื่อไม่พบ rpm ใน raw/<ไฟล์>_info.csv
@@ -124,7 +148,7 @@ BEARINGS = {
 BEARING_FOR_CH = {"BA": "DE"}   # ช่องที่ไม่มี bearing ของตัวเอง ใช้ค่าของ bearing ที่ใกล้ที่สุด
 
 # ---- Time-frequency ----
-WP_WAVELET = "db4"      # wavelet ของ wavelet packet (TF1–TF9)
+WP_WAVELET = "db4"      # wavelet ของ wavelet packet (TF1–TF9) และ thresholding (SP3–SP5)
 WP_LEVEL = 3            # ระดับ -> 2^3 = 8 ย่านความถี่
 STFT_NPERSEG = 256      # ความยาวช่วงย่อยของ STFT (TF10–TF12)
 
@@ -139,186 +163,294 @@ def window_starts(n_points: int, size: int, overlap: float) -> np.ndarray:
     return np.arange(0, n_points - size + 1, step)
 
 
-# ---------------- Time-domain features ----------------
-def time_features(x: np.ndarray) -> dict:
+# ================= TIME DOMAIN: Statistical functions (3.2) =================
+def statistical_features(x: np.ndarray) -> dict:
     x = x[~np.isnan(x)]
     n = len(x)
-    d = np.diff(x)                             # y(i+1) - y(i)
-
-    # ---- ค่าพื้นฐานที่ใช้ซ้ำ ----
-    T1 = x.mean()
-    c = x - T1
-    T2 = (c ** 2).mean()                       # population variance (ddof=0)
-    T3 = np.sqrt(T2)
-    T4 = np.sqrt((x ** 2).mean())
-    T5, T29 = x.max(), x.min()
-    T9 = np.abs(x).mean()
-    T10 = np.sqrt(np.abs(x)).mean() ** 2
-    T6 = (c ** 4).mean() / T2 ** 2             # ไม่ลบ 3
-    T12, T13 = T5 / T9, T5 / T4
-    T30 = 0.5 * (T5 - T29)
-    T68 = np.abs(d).sum() / (n - 1)
+    d = np.diff(x)
+    xmax, xmin = x.max(), x.min()
+    xp = 0.5 * (xmax - xmin)                               # (3.1) peak amplitude
+    mean = x.mean()
+    c = x - mean
+    rms = np.sqrt((x ** 2).mean())                         # (3.5)
+    var = (c ** 2).sum() / (n - 1)                         # (3.7) หาร N−1
+    std = np.sqrt(var)                                     # (3.8)
     ax = np.abs(x)
-    y2 = x ** 2
-    log_y2 = np.log(np.where(y2 > 0, y2, 1.0))           # log(0) = 0 ตาม PDF
+    mabs = ax.mean()
+    msr = np.sqrt(ax).mean() ** 2                          # (mean √|x|)² ใช้ใน margin/clearance factor
 
-    # ---- threshold ----
-    scale = T3 if THRESHOLD_MODE == "std" else 1.0
-    p_wamp, p_myop, p_ssc, p_ent = WAMP_P * scale, MYOP_P * scale, SSC_P * scale, ENT_P * scale
+    # (3.9) standard error ของการถดถอยเชิงเส้น [ตีความ] x = ลำดับเวลา, y = สัญญาณ
+    i = np.arange(n) - (n - 1) / 2
+    se = np.sqrt(max((c ** 2).sum() - (i * c).sum() ** 2 / (i ** 2).sum(), 0) / (n - 1))
 
-    # ---- T8: energy operator ของ (y(i+1)^2 - y(i)^2) ----
-    eo = x[1:] ** 2 - x[:-1] ** 2
-    eo = eo - eo.mean()
+    scale = std if THRESHOLD_MODE == "std" else 1.0
+    tau_wa, tau_ssc = WAMP_P * scale, SSC_P * scale
 
-    # ---- จุดยอด/หุบของ profile (T70–T86) [ตีความ]: local max เหนือ mean / local min ใต้ mean ----
-    is_pk = (x[1:-1] > x[:-2]) & (x[1:-1] >= x[2:])
-    is_vl = (x[1:-1] < x[:-2]) & (x[1:-1] <= x[2:])
-    pk_idx = np.where(is_pk)[0] + 1
-    rp = c[pk_idx][c[pk_idx] > 0]                          # ความสูงยอดจาก mean line
-    rv = c[np.where(is_vl)[0] + 1]
-    rv = rv[rv < 0]                                        # ความลึกหุบ (ค่าลบ)
-    m = min(len(rp), len(rv))
-    up = np.where((c[:-1] < 0) & (c[1:] >= 0))[0]           # จุดตัด mean line ขาขึ้น
-    T76 = np.diff(up).mean() if len(up) > 1 else np.nan    # Sm (หน่วย: จำนวนจุด)
-    d2 = np.diff(x, 2)
+    # (3.28)–(3.31) cumulant จาก raw moment
+    z = c / std if HOC_NORMALIZE else x
+    m1, m2, m3, m4 = [(z ** k).mean() for k in (1, 2, 3, 4)]
+    cu3 = m3 - 3 * m2 * m1 + 2 * m1 ** 3
+    cu4 = m4 - 3 * m2 ** 2 - 4 * m3 * m1 + 12 * m2 * m1 ** 2 - 6 * m1 ** 4
 
-    # ---- ค่าซ้ำ (T93–T107) ----
-    vals, counts = np.unique(x, return_counts=True)
-    rep_vals = vals[counts > 1]
-    is_rep = np.isin(x, rep_vals)
+    # (3.37) entropy จาก histogram [ตีความ] ใส่เครื่องหมายลบตามนิยาม Shannon (หนังสือพิมพ์ไม่มี)
+    cnt, _ = np.histogram(x, bins=ENT_BINS)
+    p = cnt[cnt > 0] / n
 
-    # ---- longest strike ----
-    def _longest(mask):                                    # ความยาวช่วงต่อเนื่องที่ยาวที่สุดของ True
-        if not mask.any():
-            return 0
-        m_ = np.concatenate(([0], mask.astype(int), [0]))
-        e_ = np.flatnonzero(np.diff(m_))
-        return int((e_[1::2] - e_[::2]).max())
-
-    lag = AGGA_LAG
-    lag3 = C3_LAG
     f = {
-        "T1_mean": T1,
-        "T2_variance": T2,
-        "T3_std": T3,
-        "T4_rms": T4,
-        "T5_max": T5,
-        "T6_kurtosis": T6,
-        "T7_skewness": (c ** 3).mean() / T2 ** 1.5,     # [ตีความ] PDF พิมพ์ N·Σ(...)³/T3³ ใช้ (1/N) ตามนิยามมาตรฐาน
-        "T8_energy_operator": n ** 2 * (eo ** 4).sum() / ((eo ** 2).sum() ** 2),
-        "T9_mean_abs": T9,
-        "T10_srav": T10,
-        "T11_shape_factor": T4 / T9,
-        "T12_impulse_factor": T12,
-        "T13_crest_factor": T13,
-        "T14_clearance_factor": T5 / y2.mean(),
-        "T15_cpt1": np.log(ax + 1).sum() / (n * np.log(T3 + 1)),
-        "T16_cpt2": np.exp(x).sum() / (n * np.exp(T3)),
-        "T17_cpt3": np.sqrt(ax).sum() / (n * T2),
-        "T18_mse": (c ** 2).mean(),
-        "T19_llr": np.log(ax + 1).sum() / np.log(T3),
-        "T20_sdif": T3 / T9,
-        "T21_fifthm": (c ** 5).sum(),
-        "T22_sixthm": (c ** 6).sum(),
-        "T23_nm": (c ** 5).mean() / np.sqrt(T2 ** 5),
-        "T24_kthcm": (c ** 3).mean(),                    # k = 3
-        "T25_pulse_index": T5 / T1,
-        "T26_margin_index": T5 / T10,
-        "T27_mdr": T1 / T3,
-        "T28_dvarv": (d ** 2).sum() / (n - 2),
-        "T29_min": T29,
-        "T30_peak": T30,
-        "T31_peak_to_peak": T5 - T29,
-        "T32_hist_lower_bound": T29 - 0.5 * (T5 - T29) / (n - 1),
-        "T33_hist_upper_bound": T5 + 0.5 * (T5 - T29) / (n - 1),
-        "T34_latitude_factor": ax.max() / T10,
-        "T35_nnnl": np.log(T3 / T4),
-        "T36_waveform_indicator": T4 / T1,
-        "T37_shannon_entropy": -(y2 * log_y2).sum(),
-        "T38_log_energy_entropy": log_y2.sum(),
-        "T39_threshold_entropy": int((ax > p_ent).sum()),
-        # [ตีความ] PDF พิมพ์ไม่ครบ ("+ ......") ใช้นิยาม SURE entropy มาตรฐาน
-        "T40_sure_entropy": n - int((ax <= p_ent).sum()) + np.minimum(y2, p_ent ** 2).sum(),
-        "T41_norm_entropy": (ax ** NORM_P).sum(),
-        "T42_slope_sign_change": int(((x[1:-1] - x[:-2]) * (x[1:-1] - x[2:]) >= p_ssc).sum()),
-        "T43_zero_crossing": float(np.where(x[:-1] * x[1:] < 0, 1.0,
-                                            np.where(x[:-1] * x[1:] == 0, 0.5, 0.0)).sum()),
-        "T44_wilson_amplitude": int((np.abs(d) >= p_wamp).sum()),
-        "T45_myop": float((x >= p_myop).mean()),
-        "T46_wavelength": np.abs(d).sum(),
-        # [ตีความ] PDF พิมพ์ exp(1/N)·Σlog|y| ใช้ exp(mean log|y|) ตามนิยามมาตรฐาน (ไม่นับจุดที่ y = 0)
-        "T47_log_detector": np.exp(np.log(ax[ax > 0]).mean()),
-        "T48_ma": (x[:-1] - x[1:]).sum(),
-        "T49_energy": y2.sum(),
-        "T50_integrated_signal": ax.sum(),
-        "T51_mmav1": (np.where((np.arange(1, n + 1) >= 0.25 * n) & (np.arange(1, n + 1) <= 0.75 * n),
-                               1.0, 0.5) * ax).mean(),
-        "T52_mmav2": (np.select([np.arange(1, n + 1) < 0.25 * n, np.arange(1, n + 1) > 0.75 * n],
-                                [4 * np.arange(1, n + 1) / n, 4 * (np.arange(1, n + 1) - n) / n],
-                                1.0) * ax).mean(),
-        "T55_rssq": np.sqrt(y2.sum()),
-        "T56_wssra": np.sqrt(ax).sum() ** 2 / n,
-        "T57_log_rms": np.log(T4),
-        "T58_cvs": y2.sum() / (n - 1),
-        "T59_aac": np.abs(d).sum() / n,
-        "T61_v_order3": np.cbrt((x ** 3).mean()),
-        "T62_mfl": np.log10(np.sqrt((d ** 2).sum())),
-        "T63_dasdv": np.sqrt((d ** 2).sum() / (n - 1)),
-        "T64_tm": np.abs((x ** TM_M).mean()),
-        "T65_acf": (x[1:] * x[:-1]).sum() / (n - 1),
-        "T66_adf": np.sqrt(2 * np.pi * T3) * np.exp((T5 - T29) / (2 * T2)),
-        "T67_nrot": float((x > NROT_RATIO * T5).mean()),   # [ตีความ] สัดส่วนจุดที่เกิน 70% ของค่าสูงสุด
-        "T68_sop": T68,
-        "T69_mean_wavelength": 2 * np.pi * T1 / T68,
-        "T70_msbp": np.diff(pk_idx).mean() if len(pk_idx) > 1 else np.nan,   # ระยะห่างเฉลี่ยระหว่างยอด (จุด)
-        "T71_nrzdin": (rp[:m] - rv[:m]).sum() / (2 * m) if m else np.nan,
-        "T72_rpm": rp.mean() if len(rp) else np.nan,
-        "T73_rvm": rv.mean() if len(rv) else np.nan,
-        "T75_npp": len(rp),
-        "T76_sm": T76,
-        "T77_pc": 1 / T76,
-        "T78_psf": T29 / T5,
-        "T79_rlp": np.sqrt(d ** 2 + 1).sum() / n,
-        "T80_rp": ((2 * x[1:-1] - x[:-2] - x[2:]) / n ** 2).sum() / (n - 2),
-        "T81_sfp": T1 / T76,
-        "T82_slope_rms": np.sqrt(((d - d.mean()) ** 2).sum() / (n - 1)),
-        "T83_smr": np.arctan(d).sum() / (n - 1),
-        "T84_mean_inflection": int((d2[:-1] * d2[1:] < 0).sum()) / n,   # จุดเปลี่ยนเครื่องหมายของอนุพันธ์อันดับสอง
-        "T85_nrziso": (rp[:m] - rv[:m]).sum() / m if m else np.nan,
-        "T86_wf": np.sqrt(d ** 2 + 1).sum() / T1,
-        "T87_agga": (c[:-lag] * c[lag:]).sum() / ((n - lag) * T2 ** 2),
-        "T88_c3": (x[2 * lag3:] ** 2 * x[lag3:-lag3] * x[:-2 * lag3]).sum() / (n - 2 * lag3),
-        "T89_cam": int((x > T1).sum()),
-        "T90_cbm": int((x < T1).sum()),
-        "T91_flom": T5 / n,                              # ตาม PDF (T5/N)
-        "T92_flomin": T29 / n,                           # ตาม PDF (T29/N)
-        "T93_has_duplicate": int(len(vals) < n),
-        "T94_has_duplicate_max": int((x == T5).sum() >= 2),
-        "T95_has_duplicate_min": int((x == T29).sum() >= 2),
-        "T96_lsd": int(T3 > LSD_R * (T5 - T29)),
-        "T97_llom": (n - 1 - np.argmax(x[::-1])) / n,     # ตำแหน่งสุดท้ายของค่าสูงสุด
-        "T98_llomin": (n - 1 - np.argmin(x[::-1])) / n,
-        "T99_lsam": _longest(x > T1),
-        "T100_lsbm": _longest(x < T1),
-        "T101_msdc": (0.5 * d2).sum() / n,
-        "T102_prdad": is_rep.sum() / n,
-        "T103_prvav": len(rep_vals) / len(vals),
-        "T104_rc": int(((x >= RC_LB) & (x < RC_UB)).sum()),
-        "T105_rbrs": float((np.abs(c) > RBRS_R * T3).mean()),
-        "T106_sordp": x[is_rep].sum(),                   # [ตีความ] ผลรวมของทุกจุดที่มีค่าซ้ำ
-        "T107_sorv": rep_vals.sum(),                     # [ตีความ] ผลรวมของค่าที่ซ้ำ (นับค่าละครั้ง)
-        "T108_ffbb": T6 * T13 / T3,
-        "T109_talaf": np.log(T6 + T4),
-        "T110_thikat": np.log(T6 ** T13 + T4 ** T30),
-        "T111_siana": np.log(T13 ** T6 / T30 ** T4),
-        "T112_inthar": np.log(T30 ** T6 / T13 ** T4 * T12),
-        "T116_ssi": y2.sum(),
-        # [ตีความ] ใช้ค่าสัมบูรณ์ของผลต่างตำแหน่ง เพราะ log ของค่าลบไม่นิยาม
-        "T117_lat": np.log10(abs(int(np.argmax(x)) - int(np.argmin(x))) or 1),
-        "T122_indi": T4 / T3,
-        "T123_ffaa": T5 / (T3 * T2 ** 2),
+        "T1_peak_amplitude": xp,
+        "T2_mean_amplitude": mean,                                         # (3.3)
+        "T3_rms": rms,
+        "T4_peak_to_peak": xmax - xmin,
+        "T5_crest_factor": xp / rms,                                       # (3.6)
+        "T6_variance": var,
+        "T7_std": std,
+        "T8_standard_error": se,
+        "T9_zero_crossing": int((((x[1:] > 0) & (x[:-1] < 0)) | ((x[1:] < 0) & (x[:-1] > 0))).sum()),  # (3.10)
+        "T10_wavelength": np.abs(d).sum(),                                 # (3.13)
+        "T11_willison_amplitude": int((np.abs(d) >= tau_wa).sum()),        # (3.15)
+        "T12_slope_sign_change": int(((x[1:-1] - x[:-2]) * (x[1:-1] - x[2:]) >= tau_ssc).sum()),  # (3.16)
+        "T13_impulse_factor": xp / mabs,                                   # (3.17)
+        "T14_margin_factor": xp / msr,                                     # (3.18)
+        "T15_shape_factor": rms / mabs,                                    # (3.19)
+        "T16_clearance_factor": xmax / msr,                                # (3.20)
+        "T17_skewness": (c ** 3).sum() / (n * std ** 3),                   # (3.21)
+        "T18_kurtosis": (c ** 4).sum() / (n * std ** 4),                   # (3.22)
     }
+    for k, num in zip(range(5, 10), range(19, 24)):                        # (3.23)–(3.27)
+        f[f"T{num}_hom{k}"] = (c ** k).sum() / (n * std ** k)
+    f.update({
+        "T24_cumulant_cu3": cu3,
+        "T25_cumulant_cu4": cu4,
+        "T26_hist_lower_bound": xmin - 0.5 * (xmax - xmin) / (n - 1),      # (3.32)
+        # (3.33) [ตีความ] หนังสือพิมพ์ xmax − 0.5(...) ใช้ + ให้เป็นขอบบนที่สมมาตรกับขอบล่าง
+        "T27_hist_upper_bound": xmax + 0.5 * (xmax - xmin) / (n - 1),
+        "T28_entropy": float(-(p * np.log(p)).sum()),
+    })
     return f
+
+
+# ================= TIME DOMAIN: Time synchronous averaging (3.3) =================
+TSA_KEYS = ["TSA1_tsa_energy_ratio", "TSA2_res_na4", "TSA3_res_na4_star",
+            "TSA4_difs_fm4", "TSA5_difs_m6a", "TSA6_difs_m8a"]
+
+
+def tsa_features(x: np.ndarray, fs: float, rpm: float, state: dict) -> dict:
+    """
+    แบ่งสัญญาณเป็นรอบตาม rpm แล้ว resample ทุกรอบให้มีจำนวนจุดเท่ากัน
+      TSA  = ค่าเฉลี่ยของทุกรอบ (3.38)
+      RES  = สัญญาณที่ซิงก์แล้ว − TSA (3.3.2)
+      DIFS = TSA ที่ตัด regular orders (1X–3X และ mesh ถ้ามี) ออก (3.3.3)
+    state เก็บ variance ของ RES จาก window ก่อนหน้า ใช้กับ NA4 และ NA4*
+    """
+    out = dict.fromkeys(TSA_KEYS, np.nan)
+    if not rpm or np.isnan(rpm):
+        return out
+    x = x[~np.isnan(x)]
+    x = x - x.mean()
+    T = fs * 60 / rpm                                      # จำนวนจุดต่อรอบ (ไม่จำเป็นต้องเป็นจำนวนเต็ม)
+    R = int(len(x) // T)
+    L = int(round(T))
+    if R < TSA_MIN_REVS or L < 8:
+        return out
+    pos = np.arange(R)[:, None] * T + np.arange(L)[None, :] * T / L
+    sync = np.interp(pos.ravel(), np.arange(len(x)), x).reshape(R, L)
+    tsa = sync.mean(axis=0)
+
+    r = (sync - tsa).ravel()
+    rc = r - r.mean()
+    m4, v = (rc ** 4).mean(), (rc ** 2).mean()
+    state["res_var"].append(v)
+    if state.get("res_var0") is None:
+        state["res_var0"] = v                              # [ตีความ] window แรก = สภาพปกติ (healthy)
+
+    S = np.fft.rfft(tsa)
+    S[0] = 0
+    orders = set(REGULAR_ORDERS)
+    if GEAR_TEETH:
+        for h in range(1, MESH_HARMONICS + 1):
+            orders |= {h * GEAR_TEETH - 1, h * GEAR_TEETH, h * GEAR_TEETH + 1}
+    for k in orders:
+        if 0 < k < len(S):
+            S[k] = 0
+    dsig = np.fft.irfft(S, n=L)
+    dc = dsig - dsig.mean()
+    s2 = (dc ** 2).sum()
+
+    out.update({
+        "TSA1_tsa_energy_ratio": np.sqrt((tsa ** 2).mean() / (sync ** 2).mean()),   # [ตีความ] สัดส่วนส่วนที่ซิงก์กับรอบ
+        "TSA2_res_na4": m4 / np.mean(state["res_var"]) ** 2,                         # (3.39)
+        "TSA3_res_na4_star": m4 / state["res_var0"] ** 2,                            # (3.40)
+        "TSA4_difs_fm4": L * (dc ** 4).sum() / s2 ** 2,                              # (3.41)
+        "TSA5_difs_m6a": L ** 2 * (dc ** 6).sum() / s2 ** 3,                         # (3.42)
+        "TSA6_difs_m8a": L ** 3 * (dc ** 8).sum() / s2 ** 4,                         # (3.43)
+    })
+    return out
+
+
+# ================= TIME DOMAIN: Time series regressive models (3.4) =================
+def _lags(y: np.ndarray, t: np.ndarray, k: int) -> np.ndarray:
+    """คอลัมน์ y[t−1], y[t−2], ..., y[t−k]"""
+    return np.column_stack([y[t - i] for i in range(1, k + 1)]) if k else np.empty((len(t), 0))
+
+
+def _yule_walker(y: np.ndarray, p: int):
+    n = len(y)
+    r = np.array([(y[: n - k] * y[k:]).sum() / n for k in range(p + 1)])
+    a = solve_toeplitz(r[:p], r[1:])
+    return a, r[0] - a @ r[1:]
+
+
+def _hannan_rissanen(y: np.ndarray, p: int, q: int):
+    """ประมาณ ARMA(p, q) แบบ 2 ขั้น: (1) AR ยาวเพื่อหา noise (2) least squares บน lag ของ y และ noise"""
+    n = len(y)
+    m = max(HR_LONG_AR, p + q + 1)
+    a_long, _ = _yule_walker(y, m)
+    t1 = np.arange(m, n)
+    e = np.zeros(n)
+    e[m:] = y[m:] - _lags(y, t1, m) @ a_long
+    t2 = np.arange(m + max(p, q), n)
+    X = np.hstack([_lags(y, t2, p), _lags(e, t2, q)])
+    coef = np.linalg.lstsq(X, y[t2], rcond=None)[0]
+    return coef[:p], coef[p:]
+
+
+def ts_model_features(x: np.ndarray) -> dict:
+    """สัมประสิทธิ์ของแบบจำลองเป็น feature, สัญญาณถูกปรับเป็น mean 0, variance 1 ก่อน fit"""
+    x = x[~np.isnan(x)]
+    std = lambda v: (v - v.mean()) / v.std()
+    y = std(x)
+    a, s2 = _yule_walker(y, AR_ORDER)                       # (3.44) Yule-Walker
+    b_ma = _hannan_rissanen(y, 0, MA_ORDER)[1]              # (3.45)
+    a_arma, b_arma = _hannan_rissanen(y, *ARMA_ORDER)       # (3.46)
+    p, dd, q = ARIMA_ORDER
+    a_arima, b_arima = _hannan_rissanen(std(np.diff(x, n=dd)), p, q)   # (3.47) ทำ differencing D ครั้ง
+
+    vals = ([(f"ar_a{i + 1}", v) for i, v in enumerate(a)] + [("ar_noise_ratio", s2)]
+            + [(f"ma_b{i + 1}", v) for i, v in enumerate(b_ma)]
+            + [(f"arma_a{i + 1}", v) for i, v in enumerate(a_arma)]
+            + [(f"arma_b{i + 1}", v) for i, v in enumerate(b_arma)]
+            + [(f"arima_a{i + 1}", v) for i, v in enumerate(a_arima)]
+            + [(f"arima_b{i + 1}", v) for i, v in enumerate(b_arima)])
+    return {f"TS{k + 1}_{name}": v for k, (name, v) in enumerate(vals)}
+
+
+# ================= TIME DOMAIN: Filter-based methods (3.5) =================
+def _ale(c: np.ndarray):
+    """Adaptive line enhancer (ANC แบบเซนเซอร์เดียว): reference = สัญญาณเดิมที่หน่วง ANC_DELAY จุด, NLMS"""
+    L, D, mu = ANC_TAPS, ANC_DELAY, ANC_MU
+    n = len(c)
+    w = np.zeros(L)
+    y, e = np.zeros(n), np.zeros(n)
+    for t in range(L + D - 1, n):
+        u = c[t - D - L + 1: t - D + 1][::-1]
+        y[t] = w @ u
+        e[t] = c[t] - y[t]
+        w += mu * e[t] * u / (u @ u + 1e-12)
+    s = L + D - 1
+    return y[s:], e[s:]
+
+
+def filter_features(x: np.ndarray, fs: float) -> dict:
+    x = x[~np.isnan(x)]
+    c = x - x.mean()
+
+    # Demodulation (3.5.1): AM = envelope, FM = instantaneous frequency จาก analytic signal
+    zsig = hilbert(c)
+    env = np.abs(zsig)
+    inst_f = np.diff(np.unwrap(np.angle(zsig))) * fs / (2 * np.pi)
+
+    # Prony model (3.5.2): linear prediction -> ราก -> ความถี่และ damping ของแต่ละ mode
+    seg = c[:PRONY_N]
+    p = PRONY_ORDER
+    t = np.arange(p, len(seg))
+    lp = np.linalg.lstsq(_lags(seg, t, p), seg[t], rcond=None)[0]
+    roots = np.roots(np.r_[1.0, -lp])
+    V = roots[None, :] ** np.arange(len(seg))[:, None]
+    h = np.linalg.lstsq(V, seg.astype(complex), rcond=None)[0]
+    fit = (V @ h).real
+    freqs = np.angle(roots) * fs / (2 * np.pi)
+    damp = np.log(np.abs(roots)) * fs
+    k = np.argmax(np.where(freqs >= 0, np.abs(h), -1))
+
+    # ANC (3.5.3) [ตีความ] ไม่มี reference sensor จึงใช้แบบ self-adaptive (ALE)
+    y_hat, e = _ale(c)
+    ec = e - e.mean()
+
+    return {
+        "FB1_am_index": env.std() / env.mean(),
+        "FB2_inst_freq_mean": inst_f.mean(),
+        "FB3_inst_freq_std": inst_f.std(),
+        "FB4_prony_dom_freq": abs(freqs[k]),
+        "FB5_prony_dom_damping": damp[k],
+        "FB6_prony_fit_error": ((seg - fit) ** 2).mean() / (seg ** 2).mean(),
+        "FB7_anc_periodic_ratio": y_hat.var() / c.var(),
+        "FB8_anc_residual_kurtosis": (ec ** 4).mean() / (ec ** 2).mean() ** 2,
+    }
+
+
+# ================= TIME DOMAIN: Stochastic parameter techniques (3.6) =================
+def _auto_tau(z: np.ndarray) -> int:
+    n = len(z)
+    F = np.fft.rfft(z, 2 * n)
+    acf = np.fft.irfft(F * np.conj(F))[:n]
+    acf = acf / acf[0]
+    below = np.flatnonzero(acf[1:EMB_TAU_MAX + 1] < 1 / np.e)
+    return int(below[0] + 1) if len(below) else EMB_TAU_MAX
+
+
+def stochastic_features(x: np.ndarray, fs: float) -> dict:
+    x = x[~np.isnan(x)]
+    z = (x - x.mean()) / x.std()
+    seg = z[:SP_N]
+    tau = EMB_TAU or _auto_tau(seg)
+    M = len(seg) - (EMB_DIM - 1) * tau
+    Y = np.column_stack([seg[i * tau: i * tau + M] for i in range(EMB_DIM)])
+    D = cdist(Y, Y)
+    idx = np.arange(M)
+    near = np.abs(idx[:, None] - idx[None, :]) <= THEILER
+    Dn = np.where(near, np.inf, D)
+
+    # Chaos: largest Lyapunov exponent (Rosenstein) หน่วย 1/s
+    nn = np.argmin(Dn, axis=1)
+    div = []
+    for k in range(LLE_STEPS):
+        ok = (idx + k < M) & (nn + k < M)
+        dk = D[idx[ok] + k, nn[ok] + k]
+        dk = dk[dk > 0]
+        div.append(np.log(dk).mean() if len(dk) else np.nan)
+    div = np.array(div)
+    good = ~np.isnan(div)
+    lle = np.polyfit(np.arange(LLE_STEPS)[good], div[good], 1)[0] * fs if good.sum() > 2 else np.nan
+
+    # Correlation dimension (Grassberger–Procaccia): ความชันของ log C(r) กับ log r
+    dv = D[np.triu(~near, 1)]
+    dv = dv[dv > 0]
+    r = np.logspace(np.log10(np.percentile(dv, 2)), np.log10(np.percentile(dv, 20)), 10)
+    C = np.array([(dv < ri).mean() for ri in r])
+    corr_dim = np.polyfit(np.log(r), np.log(C), 1)[0] if (C > 0).all() else np.nan
+
+    # Thresholding: universal threshold (Donoho) แยกแต่ละระดับ detail ของ wavelet
+    # [ตีความ] ใช้ σ ของแต่ละระดับ (level-dependent) เพราะ σ จากระดับละเอียดสุดระดับเดียว
+    # จะสูงเกินไปเมื่อพลังงานของสัญญาณอยู่ในย่านสูง (ทุก coefficient ต่ำกว่า threshold)
+    if pywt is not None:
+        levels = pywt.wavedec(z, WP_WAVELET, level=TH_LEVEL)[1:]
+    else:
+        levels = [z]
+    det, thr = [], []
+    for dj in levels:
+        sj = np.median(np.abs(dj - np.median(dj))) / 0.6745
+        det.append(dj)
+        thr.append(np.full(len(dj), sj * np.sqrt(2 * np.log(len(dj)))))
+    det, thr = np.concatenate(det), np.concatenate(thr)
+    E = (det ** 2).sum()
+    big = np.abs(det) > thr
+    return {
+        "SP1_lyapunov_exponent": lle,
+        "SP2_correlation_dimension": corr_dim,
+        "SP3_hard_threshold_energy": (det[big] ** 2).sum() / E,
+        "SP4_soft_threshold_energy": (np.maximum(np.abs(det) - thr, 0) ** 2).sum() / E,
+        "SP5_threshold_coeff_fraction": float(big.mean()),
+    }
 
 
 # ---------------- Frequency-domain features ----------------
@@ -395,28 +527,6 @@ def freq_features(x: np.ndarray, fs: float) -> dict:
         "F44_snr": F1 / F36,
         "F45_spectral_rolloff": f_rolloff,  # [ตีความ] PDF = 0.85Σ|Y| ใช้ความถี่ที่แอมพลิจูดสะสมถึง 85%
     }
-
-
-# ---------------- Trend / Rate of change (TR) ----------------
-def trend_features(x: np.ndarray, fs: float) -> dict:
-    """แนวโน้มและอัตราการเปลี่ยนภายใน window"""
-    x = x[~np.isnan(x)]
-    n = len(x)
-    t = np.arange(n) / fs
-    slope, icpt = np.polyfit(t, x, 1)
-    resid = x - (slope * t + icpt)
-    d = np.diff(x) * fs                                   # อัตราการเปลี่ยน (หน่วย/วินาที)
-    h1, h2 = x[: n // 2], x[n // 2:]
-    rms = lambda a: np.sqrt((a ** 2).mean())
-    return {
-        "TR1_linear_slope": slope,
-        "TR2_trend_r2": 1 - (resid ** 2).sum() / ((x - x.mean()) ** 2).sum(),
-        "TR3_max_rate_rise": d.max(),
-        "TR4_max_rate_fall": d.min(),
-        "TR5_half_mean_change": h2.mean() - h1.mean(),
-        "TR6_half_rms_change": rms(h2) - rms(h1),
-    }
-
 
 # ---------------- Envelope (EN) ----------------
 def envelope(x: np.ndarray, fs: float) -> np.ndarray:
@@ -512,30 +622,31 @@ def tf_features(x: np.ndarray, fs: float) -> dict:
 
 
 # ---------------- กลุ่มฟีเจอร์ (ตามหัวข้อ) ----------------
-GROUP_ORDER = ["Statistical", "Entropy", "Trend / Rate of change", "Frequency", "Envelope",
-               "Characteristic frequency", "Time-frequency"]
-RATE_T = {28, 46, 48, 59, 62, 63, 68, 69, 79, 82, 83, 86, 101}   # T ที่คำนวณจากผลต่าง y(i+1) - y(i)
-ENTROPY_T = {37, 38, 39, 40, 41}
+# prefix -> (domain, category, group)   category = ชั้นบนของ Fig. 3.3 (Statistical functions / Advanced techniques)
+PREFIX_GROUP = {
+    "T": ("Time domain", "Statistical functions", "Statistical functions"),
+    "TSA": ("Time domain", "Advanced techniques", "Time synchronous averaging"),
+    "TS": ("Time domain", "Advanced techniques", "Time series regressive models"),
+    "FB": ("Time domain", "Advanced techniques", "Filter-based methods"),
+    "SP": ("Time domain", "Advanced techniques", "Stochastic parameter techniques"),
+    "F": ("Frequency domain", "Frequency domain", "Frequency"),
+    "EN": ("Frequency domain", "Frequency domain", "Envelope"),
+    "CF": ("Frequency domain", "Frequency domain", "Characteristic frequency"),
+    "TF": ("Time-frequency domain", "Time-frequency domain", "Time-frequency"),
+}
+GROUP_ORDER = [g for _, _, g in PREFIX_GROUP.values()]
 DOMAIN_PATTERNS = {                          # ชื่อไฟล์ -> รหัสที่อยู่ใน domain นั้น
-    "time": r"^[A-Z]+_(T|TR)\d",
+    "time": r"^[A-Z]+_(TSA|TS|FB|SP|T)\d",
     "frequency": r"^[A-Z]+_(F|EN|CF)\d",
     "time_frequency": r"^[A-Z]+_TF\d",
     "all": r"^[A-Z]+_[A-Z]+\d",              # ทุก domain รวมกัน
 }
 
 
-def feature_group(col: str) -> tuple[str, str, str]:
-    """DE_T4_rms -> ("T4", "Time domain", "Statistical")"""
+def feature_group(col: str) -> tuple[str, str, str, str]:
+    """DE_T3_rms -> ("T3", "Time domain", "Statistical functions", "Statistical functions")"""
     pre, num = re.match(r"^[A-Z]+_([A-Z]+)(\d+)", col).groups()
-    fid, num = f"{pre}{num}", int(num)
-    if pre == "T":
-        grp = "Entropy" if num in ENTROPY_T else "Trend / Rate of change" if num in RATE_T else "Statistical"
-        return fid, "Time domain", grp
-    return fid, *{"TR": ("Time domain", "Trend / Rate of change"),
-                  "F": ("Frequency domain", "Frequency"),
-                  "EN": ("Frequency domain", "Envelope"),
-                  "CF": ("Frequency domain", "Characteristic frequency"),
-                  "TF": ("Time-frequency domain", "Time-frequency")}[pre]
+    return f"{pre}{num}", *PREFIX_GROUP[pre]
 
 
 def read_rpm(stem: str, ch: str) -> float:
@@ -572,17 +683,34 @@ def main():
         window_size = WINDOW_POINTS
     starts = window_starts(n_points, window_size, OVERLAP)
 
-    print(f"ไฟล์: {raw_file.name} (ช่อง {ch}) | {n_points:,} จุด")
+    print(f"ไฟล์: {raw_file.name} (ช่อง {ch}) | {n_points:,} จุด | fs = {fs:,.3g} Hz")
     print(f"Window = {window_size:,} จุด ({window_size / fs:.2f} s"
           + (f", {WINDOW_FRACTION:.0%} ของสัญญาณ" if WINDOW_FRACTION else "")
           + f"), OVERLAP = {OVERLAP:.0%} -> {len(starts)} windows")
-    print(f"Threshold mode = {THRESHOLD_MODE} (WAMP p={WAMP_P}, MYOP p={MYOP_P}, SSC p={SSC_P})")
+    print(f"Threshold mode = {THRESHOLD_MODE} (Willison τ={WAMP_P}, SSC τ={SSC_P})")
     rpm = read_rpm(stem, ch)
     bearing = BEARING_FOR_CH.get(ch, ch)
     print(f"rpm = {rpm:.0f} (1X = {rpm / 60:.2f} Hz), bearing = {bearing if bearing in BEARINGS else '-'}"
-          if not np.isnan(rpm) else "ไม่พบ rpm -> Characteristic frequency (CF) จะเป็น NaN (ตั้ง RPM_DEFAULT)")
+          if not np.isnan(rpm) else "ไม่พบ rpm -> TSA1–TSA6 และ CF1–CF10 จะเป็น NaN (ตั้ง RPM_DEFAULT)")
     if pywt is None:
-        print("ไม่พบ PyWavelets -> ข้าม TF1–TF9 (ติดตั้ง: pip install PyWavelets)")
+        print("ไม่พบ PyWavelets -> ข้าม TF1–TF9 และใช้ thresholding บนสัญญาณตรง ๆ (ติดตั้ง: pip install PyWavelets)")
+
+    tsa_state = {"res_var": [], "res_var0": None}
+    # ชื่อ feature ของแต่ละฟังก์ชัน (ใช้เติม NaN เมื่อ window คำนวณไม่ได้ เช่น สัญญาณคงที่)
+    demo = np.random.default_rng(0).standard_normal(max(2048, SP_N))
+    templates = {}
+    with np.errstate(all="ignore"):
+        for func, args in [(statistical_features, ()), (ts_model_features, ()), (filter_features, (fs,)),
+                           (stochastic_features, (fs,)), (freq_features, (fs,)), (envelope_features, (fs,)),
+                           (char_freq_features, (fs, rpm, ch)), (tf_features, (fs,))]:
+            templates[func] = list(func(demo, *args))
+    templates[tsa_features] = TSA_KEYS
+
+    def safe(func, seg, *args):
+        try:
+            return func(seg, *args)
+        except (ValueError, np.linalg.LinAlgError, FloatingPointError, IndexError, ZeroDivisionError):
+            return dict.fromkeys(templates[func], np.nan)
 
     rows, skipped = [], 0
     for s in starts:
@@ -592,24 +720,31 @@ def main():
             skipped += 1
             continue
         row = {"window": len(rows), "start_idx": int(s), "t_start": t[s], "t_end": t[e - 1]}
-        for ch, seg in segs.items():
-            row.update({f"{ch}_{k}": v for k, v in time_features(seg).items()})
-            row.update({f"{ch}_{k}": v for k, v in trend_features(seg, fs).items()})
-            row.update({f"{ch}_{k}": v for k, v in freq_features(seg, fs).items()})
-            row.update({f"{ch}_{k}": v for k, v in envelope_features(seg, fs).items()})
-            row.update({f"{ch}_{k}": v for k, v in char_freq_features(seg, fs, rpm, ch).items()})
-            row.update({f"{ch}_{k}": v for k, v in tf_features(seg, fs).items()})
+        with np.errstate(all="ignore"):                  # window ที่ค่าคงที่ -> หารศูนย์ได้ NaN/inf (03.py ตัดทิ้ง)
+            for ch, seg in segs.items():
+                feats = {}
+                feats.update(safe(statistical_features, seg))
+                feats.update(safe(tsa_features, seg, fs, rpm, tsa_state))
+                feats.update(safe(ts_model_features, seg))
+                feats.update(safe(filter_features, seg, fs))
+                feats.update(safe(stochastic_features, seg, fs))
+                feats.update(safe(freq_features, seg, fs))
+                feats.update(safe(envelope_features, seg, fs))
+                feats.update(safe(char_freq_features, seg, fs, rpm, ch))
+                feats.update(safe(tf_features, seg, fs))
+                row.update({f"{ch}_{k}": v for k, v in feats.items()})
         rows.append(row)
+        print(f"  window {row['window']:>3} เสร็จ", end="\r")
 
     result = pd.DataFrame(rows)
     meta_cols = ["window", "start_idx", "t_start", "t_end"]
     pd.set_option("display.width", 140, "display.max_rows", 200)
-    print(f"ได้ {len(result)} windows (ข้าม {skipped})")
+    print(f"\nได้ {len(result)} windows (ข้าม {skipped})")
 
-    # ---------- ตาราง feature -> domain -> กลุ่ม ----------
+    # ---------- ตาราง feature -> domain -> category -> กลุ่ม ----------
     feat_cols = [c for c in result.columns if c not in meta_cols]
     groups = pd.DataFrame([(c, *feature_group(c)) for c in feat_cols],
-                          columns=["feature", "id", "domain", "group"])
+                          columns=["feature", "id", "domain", "category", "group"])
     groups["group"] = pd.Categorical(groups["group"], GROUP_ORDER, ordered=True)
     groups = groups.sort_values("group", kind="stable")
     groups.to_csv(OUT_DIR / f"{stem}_feature_groups.csv", index=False)
@@ -622,7 +757,7 @@ def main():
         g = groups[groups["feature"].isin(cols)]
         print(f"\n{'=' * 60}\n{name.upper().replace('_', '-')} DOMAIN: {len(cols)} features -> {out_csv.name}\n{'=' * 60}")
         if name == "all":                        # ชุดรวม: แสดงแค่จำนวนต่อกลุ่ม (ค่าสถิติแสดงแล้วในแต่ละ domain)
-            print(g.groupby(["domain", "group"], sort=False, observed=True).size().to_string())
+            print(g.groupby(["domain", "category", "group"], sort=False, observed=True).size().to_string())
             continue
         for grp in GROUP_ORDER:
             sub = g[g["group"] == grp]

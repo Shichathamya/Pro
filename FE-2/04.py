@@ -6,17 +6,22 @@ Input : FE/output/selection/<STEM>/<set>/<STEM>_<set>_selected_features.csv  (fe
         เลือกที่ STEM ด้านล่าง หรือระบุตอนรัน:  python 04.py 97_DE
 Output: FE/output/ranking/<STEM>/
           <STEM>_ranking_summary.csv
-          <set>/  <STEM>_<set>_scores.csv    คะแนนของแต่ละเกณฑ์
-                  <STEM>_<set>_ranks.csv     อันดับของแต่ละเกณฑ์ + อันดับรวม (1 = เหมาะที่สุด)
-                  <STEM>_<set>_top10.csv     Top N feature ของข้อมูลชุดนี้
-                  <STEM>_<set>_ranking.png   กราฟอันดับรวม
-        ตัวอย่าง STEM = "97_DE" -> FE/output/ranking/97_DE/time/97_DE_time_top10.csv
+          <set>/  <STEM>_<set>_scores.csv            คะแนนและอันดับของทุกเกณฑ์ในไฟล์เดียว
+                  แยก 5 ส่วน (อันดับของทุก feature, 1 = เหมาะที่สุด) แต่ละส่วนมี .csv และ .png
+                  <STEM>_<set>_1_LS.csv / .png       ส่วนที่ 1 จัดอันดับด้วย Laplacian Score อย่างเดียว
+                  <STEM>_<set>_2_Mon.csv / .png      ส่วนที่ 2 จัดอันดับด้วย Monotonicity อย่างเดียว
+                  <STEM>_<set>_3_Corr.csv / .png     ส่วนที่ 3 จัดอันดับด้วย Correlation อย่างเดียว
+                  <STEM>_<set>_4_Rob.csv / .png      ส่วนที่ 4 จัดอันดับด้วย Robustness อย่างเดียว
+                  <STEM>_<set>_5_overall.csv / .png  ส่วนที่ 5 อันดับรวม (ค่าเฉลี่ยอันดับของ 4 เกณฑ์)
+        ตัวอย่าง STEM = "97_DE" -> FE/output/ranking/97_DE/time/97_DE_time_5_overall.csv
 
 เกณฑ์จัดอันดับ (ไม่ต้องมี label):
   LS  Laplacian Score (He et al., 2005)  feature ที่รักษาโครงสร้างของข้อมูล  (ค่าน้อย = ดี)
-  MON Monotonicity                       feature ขึ้นหรือลงทางเดียวตามเวลา     (ค่ามาก = ดี)
-  TRD Trendability                       |Spearman| ระหว่าง feature กับเวลา    (ค่ามาก = ดี)
-  ROB Robustness                         feature เรียบ ไม่แกว่งรอบแนวโน้ม       (ค่ามาก = ดี)
+  Mon, Corr, Rob ตาม Zhang, Zhang & Xu (2016) Qual. Reliab. Eng. Int. 32(2):547–554, doi:10.1002/qre.1771
+  แยก feature เป็น X = X_T + X_R   (X_T = แนวโน้มจาก moving average SMOOTH window, X_R = ส่วนที่เหลือ)
+  Mon  Monotonicity  = |No.(ΔX_T > 0) − No.(ΔX_T < 0)| / (K − 1)                     (0–1, ค่ามาก = ดี)
+  Corr Correlation   = |KΣX_T·t − ΣX_T·Σt| / √{[KΣX_T² − (ΣX_T)²][KΣt² − (Σt)²]}    (0–1, ค่ามาก = ดี)
+  Rob  Robustness    = (1/K) Σ exp(−|X_R / X|)                                       (0–1, ค่ามาก = ดี)
   อันดับรวม = ค่าเฉลี่ยอันดับของทุกเกณฑ์ (ถ่วงน้ำหนักด้วย WEIGHTS)
 
 ติดตั้งไลบรารี:  pip install numpy pandas matplotlib
@@ -31,21 +36,21 @@ import pandas as pd
 
 # ---------------- ตั้งค่า ----------------
 BASE_DIR = Path(__file__).resolve().parent
-STEM = "294_BA"           # ชื่อไฟล์เดียวกับที่ใช้ใน 02.py / 03.py เช่น "97_DE", "294_BA"
+STEM = "20240608_CSPEED"           # ชื่อไฟล์เดียวกับที่ใช้ใน 02.py / 03.py เช่น "97_DE", "294_BA"
 SEL_ROOT = BASE_DIR / "output" / "selection"
 FEAT_DIR = BASE_DIR / "output" / "features"
 RANK_ROOT = BASE_DIR / "output" / "ranking"
 
 FEATURE_SETS = ["time", "frequency", "time_frequency", "all"]   # "all" = ทุก domain รวมกัน
-TOP_N = 10              # จำนวน feature ที่เลือก (บทความใช้ 10)
-WEIGHTS = {"LS": 1, "MON": 1, "TRD": 1, "ROB": 1}
+WEIGHTS = {"LS": 1, "Mon": 1, "Corr": 1, "Rob": 1}
                         # น้ำหนักของแต่ละเกณฑ์ในอันดับรวม (ตั้ง 0 เพื่อไม่ใช้เกณฑ์นั้น)
-                        # ข้อมูลที่ไม่มีแนวโน้มตามเวลา (เช่น สภาพปกติช่วงสั้น) ควรตั้ง MON, TRD = 0
+                        # ข้อมูลที่ไม่มีแนวโน้มตามเวลา (เช่น สภาพปกติช่วงสั้น) ควรตั้ง Mon, Corr = 0
 LS_K = 5                # จำนวนเพื่อนบ้านของ Laplacian Score
-SMOOTH = 3              # ขนาด moving average สำหรับ MON และ ROB (จำนวน window)
+SMOOTH = 3              # ขนาด moving average ที่ใช้แยกแนวโน้ม X_T (จำนวน window)
 
 META_COLS = ["window", "start_idx", "t_start", "t_end", "label"]
-CRITERIA = {"LS": False, "MON": True, "TRD": True, "ROB": True}   # True = ค่ามากดี
+CRITERIA = {"LS": False, "Mon": True, "Corr": True, "Rob": True}   # True = ค่ามากดี
+CRITERIA_NAME = {"LS": "Laplacian Score", "Mon": "Monotonicity", "Corr": "Correlation", "Rob": "Robustness"}
 
 
 # ---------------- เกณฑ์จัดอันดับ ----------------
@@ -77,30 +82,38 @@ def smooth(x: np.ndarray, w: int) -> np.ndarray:
 
 
 def monotonicity(x: np.ndarray) -> float:
-    """|#(Δ>0) - #(Δ<0)| / (n-1)  บน feature ที่ทำให้เรียบแล้ว  (0 ถึง 1)"""
+    """Mon = |No.(ΔX_T > 0) − No.(ΔX_T < 0)| / (K − 1)  บนแนวโน้ม X_T  (Zhang et al., 2016)"""
     d = np.diff(smooth(x, SMOOTH))
     return abs(int((d > 0).sum()) - int((d < 0).sum())) / max(len(d), 1)
 
 
-def trendability(x: np.ndarray, t: np.ndarray) -> float:
-    """|Spearman correlation| ระหว่าง feature กับเวลา  (0 ถึง 1)"""
-    r = pd.Series(x).corr(pd.Series(t), method="spearman")
-    return 0.0 if np.isnan(r) else abs(r)
+def correlation(x: np.ndarray, t: np.ndarray) -> float:
+    """Corr = |Pearson correlation| ระหว่างแนวโน้ม X_T กับเวลา t  (Zhang et al., 2016)"""
+    xt = smooth(x, SMOOTH)
+    k = len(xt)
+    num = abs(k * (xt * t).sum() - xt.sum() * t.sum())
+    den = np.sqrt((k * (xt ** 2).sum() - xt.sum() ** 2) * (k * (t ** 2).sum() - t.sum() ** 2))
+    return float(num / den) if den > 0 else 0.0
 
 
 def robustness(x: np.ndarray) -> float:
-    """1 - STD(ส่วนที่แกว่งรอบแนวโน้ม) / STD(feature)  (0 ถึง 1, ยิ่งมากยิ่งเรียบ)"""
-    sd = x.std()
-    if sd == 0:
-        return 0.0
-    return float(np.clip(1 - (x - smooth(x, SMOOTH)).std() / sd, 0, 1))
+    """Rob = (1/K) Σ exp(−|X_R / X|), X_R = X − X_T  (Zhang et al., 2016)
+    จุดที่ X = 0 ให้ exp(−∞) = 0"""
+    xr = x - smooth(x, SMOOTH)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio = np.where(x != 0, np.abs(xr / x), np.inf)
+    return float(np.exp(-ratio).mean())
 
 
-def plot_overall(overall: pd.Series, title: str, path: Path):
-    fig, ax = plt.subplots(figsize=(8, 0.3 * len(overall) + 1.5))
-    ax.barh(overall.index[::-1], overall.values[::-1])
-    ax.set_xlabel("Mean rank (lower = better)")
+def plot_rank(values: pd.Series, title: str, xlabel: str, path: Path):
+    """กราฟแท่งแนวนอน เรียงจากอันดับ 1 (บนสุด) ถึงอันดับสุดท้าย"""
+    fig, ax = plt.subplots(figsize=(8, 0.25 * len(values) + 1.5))
+    labels = [f"{i}. {f}" for i, f in enumerate(values.index, 1)]
+    ax.barh(labels[::-1], values.values[::-1])
+    ax.set_xlabel(xlabel)
     ax.set_title(title)
+    ax.tick_params(axis="y", labelsize=8)
+    ax.margins(y=0.005)
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
@@ -118,7 +131,7 @@ def main():
     used = {k: w for k, w in WEIGHTS.items() if w > 0}
     if not used:
         raise ValueError("WEIGHTS ต้องมีอย่างน้อย 1 เกณฑ์ที่น้ำหนักมากกว่า 0")
-    print(f"เกณฑ์ที่ใช้: {used} | TOP_N = {TOP_N}")
+    print(f"น้ำหนักในอันดับรวม: {used}")
 
     summary = []
     for name in FEATURE_SETS:
@@ -139,43 +152,59 @@ def main():
                 raise ValueError(f"{sel_csv.name} มีแค่ {len(sel)} windows ต้องมีอย่างน้อย 3")
 
             Xn = sel[feats].to_numpy(dtype=float)          # ค่า normalize แล้ว (ใช้กับ LS)
-            Xr = raw[feats].to_numpy(dtype=float)          # ค่าจริง (ใช้กับ MON, TRD, ROB)
+            Xr = raw[feats].to_numpy(dtype=float)          # ค่าจริง (ใช้กับ Mon, Corr, Rob)
             scores = pd.DataFrame({
                 "LS": laplacian_score(Xn, LS_K),
-                "MON": [monotonicity(Xr[:, j]) for j in range(len(feats))],
-                "TRD": [trendability(Xr[:, j], t) for j in range(len(feats))],
-                "ROB": [robustness(Xr[:, j]) for j in range(len(feats))],
+                "Mon": [monotonicity(Xr[:, j]) for j in range(len(feats))],
+                "Corr": [correlation(Xr[:, j], t) for j in range(len(feats))],
+                "Rob": [robustness(Xr[:, j]) for j in range(len(feats))],
             }, index=feats)
 
             ranks = pd.DataFrame({c: scores[c].rank(ascending=not CRITERIA[c], method="min")
                                   for c in scores.columns}).astype(int)
-            ranks["overall"] = sum(ranks[c] * w for c, w in used.items()) / sum(used.values())
-            ranks = ranks.sort_values("overall")
-            ranks["overall_rank"] = np.arange(1, len(ranks) + 1)
-            top = ranks.head(TOP_N)
+            mean_rank = sum(ranks[c] * w for c, w in used.items()) / sum(used.values())
 
             out = RANK_ROOT / stem / name / ch
             out.mkdir(parents=True, exist_ok=True)
-            scores.loc[ranks.index].to_csv(out / f"{tag}_scores.csv", index_label="feature")
-            ranks.to_csv(out / f"{tag}_ranks.csv", index_label="feature")
-            top.to_csv(out / f"{tag}_top{TOP_N}.csv", index_label="feature")
-            plot_overall(ranks["overall"], f"{tag}: feature ranking (no label)",
-                         out / f"{tag}_ranking.png")
+            all_tbl = pd.concat([scores.add_suffix("_score"), ranks.add_suffix("_rank")], axis=1)
+            all_tbl["mean_rank"] = mean_rank
+            all_tbl.sort_values("mean_rank").to_csv(out / f"{tag}_scores.csv", index_label="feature")
 
-            print(f"\n{'=' * 60}\n{name.upper()} FEATURE SET - {tag}: {len(feats)} features, "
-                  f"{len(sel)} windows\n{'=' * 60}")
-            print(f"Top {TOP_N}:")
-            print(pd.concat([scores.loc[top.index].round(4), top[["overall", "overall_rank"]]],
-                            axis=1).to_string())
-            summary.append({"feature_set": name, "channel": ch or stem.split("_")[-1], "n_features": len(feats),
-                            "top1": top.index[0], f"top{TOP_N}": ", ".join(top.index)})
+            print(f"\n{'#' * 70}\n{name.upper()} FEATURE SET - {tag}: {len(feats)} features, "
+                  f"{len(sel)} windows\n{'#' * 70}")
+            row = {"feature_set": name, "channel": ch or stem.split("_")[-1], "n_features": len(feats)}
+
+            # ---------- ส่วนที่ 1–4: จัดอันดับแยกตามเกณฑ์ ----------
+            for i, c in enumerate(CRITERIA, 1):
+                part = pd.DataFrame({"rank": ranks[c], "score": scores[c]}).sort_values(["rank", "score"],
+                                                                                    ascending=[True, not CRITERIA[c]])
+                part.to_csv(out / f"{tag}_{i}_{c}.csv", index_label="feature")
+                better = "ค่ามาก = ดี" if CRITERIA[c] else "ค่าน้อย = ดี"
+                plot_rank(part["score"], f"{tag}\nPart {i} - {CRITERIA_NAME[c]} ({c})",
+                          f"{c} score ({'higher' if CRITERIA[c] else 'lower'} = better)", out / f"{tag}_{i}_{c}.png")
+                print(f"\n[ส่วนที่ {i}] {CRITERIA_NAME[c]} ({c}, {better})")
+                print(part.round(4).to_string())
+                row[f"top1_{c}"] = part.index[0]
+
+            # ---------- ส่วนที่ 5: อันดับรวม ----------
+            part = ranks.copy()
+            part["mean_rank"] = mean_rank
+            part = part.sort_values("mean_rank")
+            part.insert(0, "rank", np.arange(1, len(part) + 1))
+            part.to_csv(out / f"{tag}_5_overall.csv", index_label="feature")
+            plot_rank(part["mean_rank"], f"{tag}\nPart 5 - Overall (mean rank)",
+                      "Mean rank (lower = better)", out / f"{tag}_5_overall.png")
+            print(f"\n[ส่วนที่ 5] อันดับรวม (ค่าเฉลี่ยอันดับ, น้ำหนัก {used}, ค่าน้อย = ดี)")
+            print(part.round(2).to_string())
+            row["top1_overall"] = part.index[0]
+            summary.append(row)
 
     if not summary:
         raise FileNotFoundError(f"ไม่พบไฟล์ *_selected_features.csv ใน {sel_dir} ให้รัน 03.py ก่อน")
     summary = pd.DataFrame(summary)
     summary.to_csv(RANK_ROOT / stem / f"{stem}_ranking_summary.csv", index=False)
     print(f"บันทึกผลที่ {RANK_ROOT / stem}")
-    print(f"\nสรุป:\n{summary[['feature_set', 'channel', 'n_features', 'top1']].to_string(index=False)}")
+    print(f"\nสรุปอันดับ 1 ของแต่ละส่วน:\n{summary.to_string(index=False)}")
 
 
 if __name__ == "__main__":

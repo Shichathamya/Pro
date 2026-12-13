@@ -15,7 +15,7 @@ Output: FE/output/selection/<STEM>/   (ทำแยกกันตาม Feature
 ขั้นตอน:
   1) ตัด feature ที่มีค่า NaN/inf หรือแทบคงที่ (variance ≈ 0)
   2) Normalize: z-score โดยคำนวณ mean/std จากช่วง baseline (BASELINE_FRACTION) หรือทุกแถว
-  3) กรอง correlation (Spearman): คู่ที่ |r| > CORR_THRESHOLD ตัดออก 1 ตัว
+  3) กรอง correlation (Spearman): คู่ที่ |r| > CORR_THRESHOLD ตัดออก 1 ตัว  (ทำเมื่อ CORR_FILTER = True, ค่าเริ่มต้นปิด)
      ตัวที่เก็บไว้เลือกด้วยกฎอัตโนมัติ (KEEP_RULE) ไม่ได้ล็อกรายชื่อ feature
      จึงใช้ได้ทันทีเมื่อมี feature ใหม่เพิ่มเข้ามา
 
@@ -32,13 +32,14 @@ import pandas as pd
 
 # ---------------- ตั้งค่า ----------------
 BASE_DIR = Path(__file__).resolve().parent
-STEM = "294_BA"           # ชื่อไฟล์จาก 02.py (ไม่รวม _time_features.csv) เช่น "97_DE", "294_BA"
+STEM = "20240608_CSPEED"           # ชื่อไฟล์จาก 02.py (ไม่รวม _time_features.csv) เช่น "97_DE", "294_BA"
 FEAT_DIR = BASE_DIR / "output" / "features"
 SEL_ROOT = BASE_DIR / "output" / "selection"
 
 NORMALIZE = "zscore"       # "zscore" หรือ "minmax"
 BASELINE_FRACTION = None  # None = ใช้ทุกแถวคำนวณ mean/std
                            # 0.2  = ใช้ 20% แรกของข้อมูล (ช่วงที่ถือว่าเครื่องปกติ) เป็น baseline
+CORR_FILTER = False        # False = ไม่ตัด feature ที่ซ้ำซ้อน (ส่งทุกตัวไป 04.py), True = กรอง correlation ตามขั้นที่ 3
 CORR_METHOD = "spearman"   # "spearman" (จับความสัมพันธ์ไม่เชิงเส้น ทนต่อค่าสุดขั้ว) หรือ "pearson"
 CORR_THRESHOLD = 0.90      # |r| มากกว่าค่านี้ถือว่าซ้ำซ้อน
 KEEP_RULE = "id"           # วิธีเลือกตัวที่เก็บไว้เมื่อ 2 feature ซ้ำซ้อนกัน
@@ -67,7 +68,7 @@ def normalize(df: pd.DataFrame, method: str):
     return (df - center) / scale, scaler
 
 
-PREFIX_ORDER = {"T": 0, "F": 0, "TF": 0, "TR": 1, "EN": 1, "CF": 2}   # T, F (Sánchez) มาก่อน feature ที่เพิ่ม
+PREFIX_ORDER = {"T": 0, "F": 0, "TF": 0, "TSA": 1, "TS": 1, "FB": 1, "SP": 1, "EN": 1, "CF": 2}   # Statistical, F (Sánchez), TF มาก่อน
 
 
 def id_key(col: str):
@@ -116,7 +117,7 @@ def plot_corr(corr: pd.DataFrame, title: str, path: Path):
 
 
 FEATURE_SETS = {               # ชื่อชุด (domain) -> รูปแบบชื่อคอลัมน์ (ทำ selection แยกกัน) ต้องตรงกับ 02.py
-    "time": r"^[A-Z]+_(T|TR)\d",
+    "time": r"^[A-Z]+_(TSA|TS|FB|SP|T)\d",
     "frequency": r"^[A-Z]+_(F|EN|CF)\d",
     "time_frequency": r"^[A-Z]+_TF\d",
     "all": r"^[A-Z]+_[A-Z]+\d",            # ทุก domain รวมกัน
@@ -144,9 +145,12 @@ def select_set(stem: str, name: str, ch: str, X: pd.DataFrame, meta: pd.DataFram
     # 2) Normalize
     Xn, scaler = normalize(X, NORMALIZE)
 
-    # 3) กรอง correlation
-    keep, corr_removed, corr = correlation_filter(Xn, CORR_THRESHOLD, CORR_METHOD)
-    removed += corr_removed
+    # 3) กรอง correlation (ทำเมื่อ CORR_FILTER = True)
+    if CORR_FILTER:
+        keep, corr_removed, corr = correlation_filter(Xn, CORR_THRESHOLD, CORR_METHOD)
+        removed += corr_removed
+    else:
+        keep, corr = list(Xn.columns), Xn.corr(method=CORR_METHOD).abs().fillna(0)
 
     # ---------- บันทึกผล ----------
     tag = f"{stem}_{name}" + (f"_{ch}" if multi_ch else "")
@@ -156,8 +160,9 @@ def select_set(stem: str, name: str, ch: str, X: pd.DataFrame, meta: pd.DataFram
         out / f"{tag}_removed_features.csv", index=False)
     plot_corr(corr, f"{name} {ch}: |{CORR_METHOD} r| before ({len(corr)} features)",
               out / f"{tag}_corr_before.png")
-    plot_corr(corr.loc[keep, keep], f"{name} {ch}: |{CORR_METHOD} r| after ({len(keep)} features)",
-              out / f"{tag}_corr_after.png")
+    if CORR_FILTER:
+        plot_corr(corr.loc[keep, keep], f"{name} {ch}: |{CORR_METHOD} r| after ({len(keep)} features)",
+                  out / f"{tag}_corr_after.png")
 
     title = f"{name.upper()} FEATURE SET - {stem}" + (f" ({ch})" if multi_ch else "")
     print(f"\n{'=' * 60}\n{title}: เริ่มต้น {n_start} -> ตัดออก {len(removed)} -> คงเหลือ {len(keep)}\n{'=' * 60}")
@@ -179,7 +184,8 @@ def main():
         stem = stem.removesuffix(suf)
     print(f"STEM = {stem}")
     print(f"Normalize: {NORMALIZE} (baseline = {BASELINE_FRACTION or 'ทุกแถว'}) | "
-          f"Correlation filter: |r| > {CORR_THRESHOLD} ({CORR_METHOD}), KEEP_RULE = {KEEP_RULE}")
+          + (f"Correlation filter: |r| > {CORR_THRESHOLD} ({CORR_METHOD}), KEEP_RULE = {KEEP_RULE}"
+             if CORR_FILTER else "Correlation filter: ปิด (ไม่ตัด feature ที่ซ้ำซ้อน)"))
     summary = []
     for name, pattern in FEATURE_SETS.items():
         in_csv = FEAT_DIR / f"{stem}_{name}_features.csv"
