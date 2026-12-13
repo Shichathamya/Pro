@@ -1,0 +1,4 @@
+file,channel,position,n_points,duration_s,fs_hz,rpm,source
+294_DE.csv,DE,Drive End,121168,10.097333333333333,12000,1797.0,294.mat
+294_FE.csv,FE,Fan End,121168,10.097333333333333,12000,1797.0,294.mat
+294_BA.csv,BA,Base,121168,10.097333333333333,12000,1797.0,294.mat

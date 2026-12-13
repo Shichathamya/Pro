@@ -1,0 +1,11 @@
+Rank,Feature,Group,LS,MON,TRD,ROB,Mean rank
+1,T43_zero_crossing,Statistical,0.850,0.556,0.794,0.452,4.00
+2,T88_c3,Statistical,0.767,0.333,0.370,0.413,6.50
+3,T75_npp,Statistical,1.007,0.778,0.758,0.426,8.25
+4,T65_acf,Statistical,0.567,0.333,0.345,0.318,9.25
+5,T78_psf,Statistical,0.815,0.333,0.358,0.322,9.75
+6,T61_v_order3,Statistical,0.983,0.333,0.370,0.421,9.75
+7,T5_max,Statistical,0.767,0.333,0.248,0.383,10.00
+8,T1_mean,Statistical,0.923,0.333,0.188,0.634,11.75
+9,T6_kurtosis,Statistical,0.862,0.333,0.491,0.145,13.25
+10,T106_sordp,Statistical,1.039,0.333,0.358,0.471,13.50

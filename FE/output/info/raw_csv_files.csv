@@ -1,0 +1,2 @@
+file,source,channel,rows,columns,t_start,t_end,fs_hz,missing,min,max,mean,rms,size_kb
+294_BA.csv,294.mat,BA,121168,"time, value",0.0,10.09725,12000,0,-0.3340910385756677,0.3489386350148368,0.004507665134530333,0.08327951685785764,4308

@@ -1,0 +1,5 @@
+feature_set,channel,n_features,top1,top10
+time,BA,45,BA_T43_zero_crossing,"BA_T43_zero_crossing, BA_T88_c3, BA_T75_npp, BA_T65_acf, BA_T78_psf, BA_T61_v_order3, BA_T5_max, BA_T1_mean, BA_T6_kurtosis, BA_T106_sordp"
+frequency,BA,27,BA_EN8_env_spectral_centroid,"BA_EN8_env_spectral_centroid, BA_EN7_env_peak_amplitude, BA_F5_central_frequency, BA_F12_cp5, BA_F45_spectral_rolloff, BA_F3_skewness, BA_F17_median_frequency, BA_F8_cp1, BA_F23_vcf, BA_F20_spectral_moment2"
+time_frequency,BA,10,BA_TF5_wp_energy_band5,"BA_TF5_wp_energy_band5, BA_TF1_wp_energy_band1, BA_TF4_wp_energy_band4, BA_TF2_wp_energy_band2, BA_TF6_wp_energy_band6, BA_TF8_wp_energy_band8, BA_TF3_wp_energy_band3, BA_TF7_wp_energy_band7, BA_TF10_stft_spectral_flux, BA_TF12_stft_energy_variation"
+all,BA,75,BA_T43_zero_crossing,"BA_T43_zero_crossing, BA_F5_central_frequency, BA_T75_npp, BA_EN8_env_spectral_centroid, BA_EN7_env_peak_amplitude, BA_TF5_wp_energy_band5, BA_TF1_wp_energy_band1, BA_T88_c3, BA_TF4_wp_energy_band4, BA_F12_cp5"

@@ -1,0 +1,2 @@
+file,size_kb,n_variables,channels,rpm,fs_hz,n_points,duration_s,header
+294.mat,2840.3,4,"DE, FE, BA",1797.0,12000,121168,10.097,MATLAB 5.0 MAT-file

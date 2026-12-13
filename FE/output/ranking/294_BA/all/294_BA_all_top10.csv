@@ -1,0 +1,11 @@
+feature,LS,MON,TRD,ROB,overall,overall_rank
+BA_T43_zero_crossing,9,5,5,12,7.75,1
+BA_F5_central_frequency,13,1,8,13,8.75,2
+BA_T75_npp,16,1,7,15,9.75,3
+BA_EN8_env_spectral_centroid,44,5,2,2,13.25,4
+BA_EN7_env_peak_amplitude,36,9,4,5,13.5,5
+BA_TF5_wp_energy_band5,3,9,17,30,14.75,6
+BA_TF1_wp_energy_band1,42,9,8,1,15.0,7
+BA_T88_c3,19,9,24,17,17.25,8
+BA_TF4_wp_energy_band4,5,9,20,35,17.25,9
+BA_F12_cp5,61,1,1,7,17.5,10

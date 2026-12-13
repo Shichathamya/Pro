@@ -1,0 +1,11 @@
+Rank,Feature,Group,LS,MON,TRD,ROB,Mean rank
+1,T43_zero_crossing,Statistical,0.693,0.556,0.794,0.452,7.75
+2,F5_central_frequency,Frequency,0.819,0.778,0.697,0.429,8.75
+3,T75_npp,Statistical,0.859,0.778,0.758,0.426,9.75
+4,EN8_env_spectral_centroid,Envelope,1.046,0.556,0.818,0.700,13.25
+5,EN7_env_peak_amplitude,Envelope,1.003,0.333,0.806,0.577,13.50
+6,TF5_wp_energy_band5,Time-frequency,0.566,0.333,0.455,0.283,14.75
+7,TF1_wp_energy_band1,Time-frequency,1.028,0.333,0.697,0.793,15.00
+8,T88_c3,Statistical,0.879,0.333,0.370,0.413,17.25
+9,TF4_wp_energy_band4,Time-frequency,0.624,0.333,0.418,0.254,17.25
+10,F12_cp5,Frequency,1.110,0.778,0.927,0.554,17.50

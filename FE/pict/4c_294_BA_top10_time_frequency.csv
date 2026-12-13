@@ -1,0 +1,11 @@
+Rank,Feature,Group,LS,MON,TRD,ROB,Mean rank
+1,TF5_wp_energy_band5,Time-frequency,0.589,0.333,0.455,0.283,3.00
+2,TF1_wp_energy_band1,Time-frequency,1.070,0.333,0.697,0.793,3.50
+3,TF4_wp_energy_band4,Time-frequency,0.565,0.333,0.418,0.254,3.50
+4,TF2_wp_energy_band2,Time-frequency,0.433,0.333,0.200,0.232,4.00
+5,TF6_wp_energy_band6,Time-frequency,0.515,0.111,0.248,0.292,4.00
+6,TF8_wp_energy_band8,Time-frequency,0.813,0.778,0.442,0.225,5.00
+7,TF3_wp_energy_band3,Time-frequency,0.622,0.111,0.139,0.322,5.25
+8,TF7_wp_energy_band7,Time-frequency,0.717,0.111,0.236,0.171,6.75
+9,TF10_stft_spectral_flux,Time-frequency,0.623,0.111,0.115,0.168,7.50
+10,TF12_stft_energy_variation,Time-frequency,0.744,0.111,0.103,0.132,8.50

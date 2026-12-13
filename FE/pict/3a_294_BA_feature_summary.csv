@@ -1,0 +1,12 @@
+Domain,Group,Extracted (02),Kept: per domain (03),Kept: all domain (03)
+Time domain,Statistical,94,36,32
+Time domain,Entropy,5,0,0
+Time domain,Trend / Rate of change,19,9,8
+Time domain,รวม,118,45,40
+Frequency domain,Frequency,36,13,11
+Frequency domain,Envelope,8,5,5
+Frequency domain,Characteristic frequency,10,9,9
+Frequency domain,รวม,54,27,25
+Time-frequency domain,Time-frequency,12,10,10
+Time-frequency domain,รวม,12,10,10
+All domain,รวมทั้งหมด,184,82,75

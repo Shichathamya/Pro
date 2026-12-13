@@ -1,0 +1,11 @@
+Rank,Feature,Group,LS,MON,TRD,ROB,Mean rank
+1,EN8_env_spectral_centroid,Envelope,0.787,0.556,0.818,0.700,3.25
+2,EN7_env_peak_amplitude,Envelope,0.748,0.333,0.806,0.577,4.25
+3,F5_central_frequency,Frequency,0.742,0.778,0.697,0.429,4.75
+4,F12_cp5,Frequency,0.913,0.778,0.927,0.554,4.75
+5,F45_spectral_rolloff,Frequency,0.924,0.444,0.809,0.637,6.00
+6,F3_skewness,Frequency,0.915,0.333,0.600,0.520,7.75
+7,F17_median_frequency,Frequency,0.857,0.333,0.661,0.404,8.25
+8,F8_cp1,Frequency,0.734,0.333,0.394,0.270,8.75
+9,F23_vcf,Frequency,0.827,0.111,0.552,0.470,10.00
+10,F20_spectral_moment2,Frequency,0.794,0.111,0.576,0.371,10.50

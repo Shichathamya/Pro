@@ -1,0 +1,3 @@
+file,channel,position,n_points,duration_s,fs_hz,rpm,source
+97_DE.csv,DE,Drive End,243938,20.328166666666668,12000,1796.0,97.mat
+97_FE.csv,FE,Fan End,243938,20.328166666666668,12000,1796.0,97.mat

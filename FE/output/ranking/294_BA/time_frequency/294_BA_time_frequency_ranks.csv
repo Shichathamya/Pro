@@ -1,0 +1,11 @@
+feature,LS,MON,TRD,ROB,overall,overall_rank
+BA_TF5_wp_energy_band5,4,2,2,4,3.0,1
+BA_TF1_wp_energy_band1,10,2,1,1,3.5,2
+BA_TF4_wp_energy_band4,3,2,4,5,3.5,3
+BA_TF2_wp_energy_band2,1,2,7,6,4.0,4
+BA_TF6_wp_energy_band6,2,6,5,3,4.0,5
+BA_TF8_wp_energy_band8,9,1,3,7,5.0,6
+BA_TF3_wp_energy_band3,5,6,8,2,5.25,7
+BA_TF7_wp_energy_band7,7,6,6,8,6.75,8
+BA_TF10_stft_spectral_flux,6,6,9,9,7.5,9
+BA_TF12_stft_energy_variation,8,6,10,10,8.5,10

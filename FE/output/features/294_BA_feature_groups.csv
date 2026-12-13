@@ -1,0 +1,185 @@
+feature,id,domain,group
+BA_T1_mean,T1,Time domain,Statistical
+BA_T2_variance,T2,Time domain,Statistical
+BA_T3_std,T3,Time domain,Statistical
+BA_T4_rms,T4,Time domain,Statistical
+BA_T5_max,T5,Time domain,Statistical
+BA_T6_kurtosis,T6,Time domain,Statistical
+BA_T7_skewness,T7,Time domain,Statistical
+BA_T8_energy_operator,T8,Time domain,Statistical
+BA_T9_mean_abs,T9,Time domain,Statistical
+BA_T10_srav,T10,Time domain,Statistical
+BA_T11_shape_factor,T11,Time domain,Statistical
+BA_T12_impulse_factor,T12,Time domain,Statistical
+BA_T13_crest_factor,T13,Time domain,Statistical
+BA_T14_clearance_factor,T14,Time domain,Statistical
+BA_T15_cpt1,T15,Time domain,Statistical
+BA_T16_cpt2,T16,Time domain,Statistical
+BA_T17_cpt3,T17,Time domain,Statistical
+BA_T18_mse,T18,Time domain,Statistical
+BA_T19_llr,T19,Time domain,Statistical
+BA_T20_sdif,T20,Time domain,Statistical
+BA_T21_fifthm,T21,Time domain,Statistical
+BA_T22_sixthm,T22,Time domain,Statistical
+BA_T23_nm,T23,Time domain,Statistical
+BA_T24_kthcm,T24,Time domain,Statistical
+BA_T25_pulse_index,T25,Time domain,Statistical
+BA_T26_margin_index,T26,Time domain,Statistical
+BA_T27_mdr,T27,Time domain,Statistical
+BA_T29_min,T29,Time domain,Statistical
+BA_T30_peak,T30,Time domain,Statistical
+BA_T31_peak_to_peak,T31,Time domain,Statistical
+BA_T32_hist_lower_bound,T32,Time domain,Statistical
+BA_T33_hist_upper_bound,T33,Time domain,Statistical
+BA_T34_latitude_factor,T34,Time domain,Statistical
+BA_T35_nnnl,T35,Time domain,Statistical
+BA_T36_waveform_indicator,T36,Time domain,Statistical
+BA_T42_slope_sign_change,T42,Time domain,Statistical
+BA_T43_zero_crossing,T43,Time domain,Statistical
+BA_T44_wilson_amplitude,T44,Time domain,Statistical
+BA_T45_myop,T45,Time domain,Statistical
+BA_T47_log_detector,T47,Time domain,Statistical
+BA_T49_energy,T49,Time domain,Statistical
+BA_T50_integrated_signal,T50,Time domain,Statistical
+BA_T51_mmav1,T51,Time domain,Statistical
+BA_T52_mmav2,T52,Time domain,Statistical
+BA_T55_rssq,T55,Time domain,Statistical
+BA_T56_wssra,T56,Time domain,Statistical
+BA_T57_log_rms,T57,Time domain,Statistical
+BA_T58_cvs,T58,Time domain,Statistical
+BA_T61_v_order3,T61,Time domain,Statistical
+BA_T64_tm,T64,Time domain,Statistical
+BA_T65_acf,T65,Time domain,Statistical
+BA_T66_adf,T66,Time domain,Statistical
+BA_T67_nrot,T67,Time domain,Statistical
+BA_T70_msbp,T70,Time domain,Statistical
+BA_T71_nrzdin,T71,Time domain,Statistical
+BA_T72_rpm,T72,Time domain,Statistical
+BA_T73_rvm,T73,Time domain,Statistical
+BA_T75_npp,T75,Time domain,Statistical
+BA_T76_sm,T76,Time domain,Statistical
+BA_T77_pc,T77,Time domain,Statistical
+BA_T78_psf,T78,Time domain,Statistical
+BA_T80_rp,T80,Time domain,Statistical
+BA_T81_sfp,T81,Time domain,Statistical
+BA_T84_mean_inflection,T84,Time domain,Statistical
+BA_T85_nrziso,T85,Time domain,Statistical
+BA_T87_agga,T87,Time domain,Statistical
+BA_T88_c3,T88,Time domain,Statistical
+BA_T89_cam,T89,Time domain,Statistical
+BA_T90_cbm,T90,Time domain,Statistical
+BA_T91_flom,T91,Time domain,Statistical
+BA_T92_flomin,T92,Time domain,Statistical
+BA_T93_has_duplicate,T93,Time domain,Statistical
+BA_T94_has_duplicate_max,T94,Time domain,Statistical
+BA_T95_has_duplicate_min,T95,Time domain,Statistical
+BA_T96_lsd,T96,Time domain,Statistical
+BA_T97_llom,T97,Time domain,Statistical
+BA_T98_llomin,T98,Time domain,Statistical
+BA_T99_lsam,T99,Time domain,Statistical
+BA_T100_lsbm,T100,Time domain,Statistical
+BA_T102_prdad,T102,Time domain,Statistical
+BA_T103_prvav,T103,Time domain,Statistical
+BA_T104_rc,T104,Time domain,Statistical
+BA_T105_rbrs,T105,Time domain,Statistical
+BA_T106_sordp,T106,Time domain,Statistical
+BA_T107_sorv,T107,Time domain,Statistical
+BA_T108_ffbb,T108,Time domain,Statistical
+BA_T109_talaf,T109,Time domain,Statistical
+BA_T110_thikat,T110,Time domain,Statistical
+BA_T111_siana,T111,Time domain,Statistical
+BA_T112_inthar,T112,Time domain,Statistical
+BA_T116_ssi,T116,Time domain,Statistical
+BA_T117_lat,T117,Time domain,Statistical
+BA_T122_indi,T122,Time domain,Statistical
+BA_T123_ffaa,T123,Time domain,Statistical
+BA_T37_shannon_entropy,T37,Time domain,Entropy
+BA_T38_log_energy_entropy,T38,Time domain,Entropy
+BA_T39_threshold_entropy,T39,Time domain,Entropy
+BA_T40_sure_entropy,T40,Time domain,Entropy
+BA_T41_norm_entropy,T41,Time domain,Entropy
+BA_T28_dvarv,T28,Time domain,Trend / Rate of change
+BA_T46_wavelength,T46,Time domain,Trend / Rate of change
+BA_T48_ma,T48,Time domain,Trend / Rate of change
+BA_T59_aac,T59,Time domain,Trend / Rate of change
+BA_T62_mfl,T62,Time domain,Trend / Rate of change
+BA_T63_dasdv,T63,Time domain,Trend / Rate of change
+BA_T68_sop,T68,Time domain,Trend / Rate of change
+BA_T69_mean_wavelength,T69,Time domain,Trend / Rate of change
+BA_T79_rlp,T79,Time domain,Trend / Rate of change
+BA_T82_slope_rms,T82,Time domain,Trend / Rate of change
+BA_T83_smr,T83,Time domain,Trend / Rate of change
+BA_T86_wf,T86,Time domain,Trend / Rate of change
+BA_T101_msdc,T101,Time domain,Trend / Rate of change
+BA_TR1_linear_slope,TR1,Time domain,Trend / Rate of change
+BA_TR2_trend_r2,TR2,Time domain,Trend / Rate of change
+BA_TR3_max_rate_rise,TR3,Time domain,Trend / Rate of change
+BA_TR4_max_rate_fall,TR4,Time domain,Trend / Rate of change
+BA_TR5_half_mean_change,TR5,Time domain,Trend / Rate of change
+BA_TR6_half_rms_change,TR6,Time domain,Trend / Rate of change
+BA_F1_mean_frequency,F1,Frequency domain,Frequency
+BA_F2_variance,F2,Frequency domain,Frequency
+BA_F3_skewness,F3,Frequency domain,Frequency
+BA_F4_kurtosis,F4,Frequency domain,Frequency
+BA_F5_central_frequency,F5,Frequency domain,Frequency
+BA_F6_stdf,F6,Frequency domain,Frequency
+BA_F7_rmsf,F7,Frequency domain,Frequency
+BA_F8_cp1,F8,Frequency domain,Frequency
+BA_F9_cp2,F9,Frequency domain,Frequency
+BA_F10_cp3,F10,Frequency domain,Frequency
+BA_F11_cp4,F11,Frequency domain,Frequency
+BA_F12_cp5,F12,Frequency domain,Frequency
+BA_F13_spectral_centroid,F13,Frequency domain,Frequency
+BA_F14_spectral_spread,F14,Frequency domain,Frequency
+BA_F15_spectral_entropy,F15,Frequency domain,Frequency
+BA_F16_total_power,F16,Frequency domain,Frequency
+BA_F17_median_frequency,F17,Frequency domain,Frequency
+BA_F18_peak_frequency,F18,Frequency domain,Frequency
+BA_F19_spectral_moment1,F19,Frequency domain,Frequency
+BA_F20_spectral_moment2,F20,Frequency domain,Frequency
+BA_F21_spectral_moment3,F21,Frequency domain,Frequency
+BA_F22_spectral_moment4,F22,Frequency domain,Frequency
+BA_F23_vcf,F23,Frequency domain,Frequency
+BA_F24_frequency_deformation,F24,Frequency domain,Frequency
+BA_F25_frequency_ratio,F25,Frequency domain,Frequency
+BA_F31_frequency_centre,F31,Frequency domain,Frequency
+BA_F32_msf,F32,Frequency domain,Frequency
+BA_F33_rmsf,F33,Frequency domain,Frequency
+BA_F34_grand_mean,F34,Frequency domain,Frequency
+BA_F35_stda,F35,Frequency domain,Frequency
+BA_F36_c_factor,F36,Frequency domain,Frequency
+BA_F37_d_factor,F37,Frequency domain,Frequency
+BA_F38_e_factor,F38,Frequency domain,Frequency
+BA_F39_g_factor,F39,Frequency domain,Frequency
+BA_F44_snr,F44,Frequency domain,Frequency
+BA_F45_spectral_rolloff,F45,Frequency domain,Frequency
+BA_EN1_env_mean,EN1,Frequency domain,Envelope
+BA_EN2_env_rms,EN2,Frequency domain,Envelope
+BA_EN3_env_std,EN3,Frequency domain,Envelope
+BA_EN4_env_kurtosis,EN4,Frequency domain,Envelope
+BA_EN5_env_crest_factor,EN5,Frequency domain,Envelope
+BA_EN6_env_peak_frequency,EN6,Frequency domain,Envelope
+BA_EN7_env_peak_amplitude,EN7,Frequency domain,Envelope
+BA_EN8_env_spectral_centroid,EN8,Frequency domain,Envelope
+BA_CF1_1x_amplitude,CF1,Frequency domain,Characteristic frequency
+BA_CF2_2x_amplitude,CF2,Frequency domain,Characteristic frequency
+BA_CF3_3x_amplitude,CF3,Frequency domain,Characteristic frequency
+BA_CF4_bpfo_amplitude,CF4,Frequency domain,Characteristic frequency
+BA_CF5_bpfi_amplitude,CF5,Frequency domain,Characteristic frequency
+BA_CF6_bsf_amplitude,CF6,Frequency domain,Characteristic frequency
+BA_CF7_ftf_amplitude,CF7,Frequency domain,Characteristic frequency
+BA_CF8_bpfo_harmonics,CF8,Frequency domain,Characteristic frequency
+BA_CF9_bpfi_harmonics,CF9,Frequency domain,Characteristic frequency
+BA_CF10_bsf_harmonics,CF10,Frequency domain,Characteristic frequency
+BA_TF1_wp_energy_band1,TF1,Time-frequency domain,Time-frequency
+BA_TF2_wp_energy_band2,TF2,Time-frequency domain,Time-frequency
+BA_TF3_wp_energy_band3,TF3,Time-frequency domain,Time-frequency
+BA_TF4_wp_energy_band4,TF4,Time-frequency domain,Time-frequency
+BA_TF5_wp_energy_band5,TF5,Time-frequency domain,Time-frequency
+BA_TF6_wp_energy_band6,TF6,Time-frequency domain,Time-frequency
+BA_TF7_wp_energy_band7,TF7,Time-frequency domain,Time-frequency
+BA_TF8_wp_energy_band8,TF8,Time-frequency domain,Time-frequency
+BA_TF9_wp_energy_entropy,TF9,Time-frequency domain,Time-frequency
+BA_TF10_stft_spectral_flux,TF10,Time-frequency domain,Time-frequency
+BA_TF11_stft_centroid_variation,TF11,Time-frequency domain,Time-frequency
+BA_TF12_stft_energy_variation,TF12,Time-frequency domain,Time-frequency

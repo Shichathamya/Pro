@@ -1,0 +1,5 @@
+feature_set,channel,n_start,n_removed,n_kept
+time,BA,118,73,45
+frequency,BA,54,27,27
+time_frequency,BA,12,2,10
+all,BA,184,109,75
