@@ -85,7 +85,7 @@ except ImportError:
 # ---------------- ตั้งค่า ----------------
 BASE_DIR = Path(__file__).resolve().parent
 RAW_DIR = BASE_DIR / "output" / "raw"
-RAW_FILE = "20240608_CSPEED.csv"    # เลือก 1 ไฟล์ใน output/raw เช่น "97_DE.csv", "97_FE.csv", "294_BA.csv"
+RAW_FILE = "20240527_CSPEED.csv"    # เลือก 1 ไฟล์ใน output/raw เช่น "97_DE.csv", "97_FE.csv", "294_BA.csv"
 OUT_DIR = BASE_DIR / "output" / "features"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 

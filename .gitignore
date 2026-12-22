@@ -11,3 +11,4 @@ venv/
 FE-2/dataset/
 FE-2/output/
 FE-2/pict/
+FE-2/__pycache__/

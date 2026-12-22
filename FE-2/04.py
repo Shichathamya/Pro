@@ -36,7 +36,7 @@ import pandas as pd
 
 # ---------------- ตั้งค่า ----------------
 BASE_DIR = Path(__file__).resolve().parent
-STEM = "20240608_CSPEED"           # ชื่อไฟล์เดียวกับที่ใช้ใน 02.py / 03.py เช่น "97_DE", "294_BA"
+STEM = "20240527_CSPEED"           # ชื่อไฟล์เดียวกับที่ใช้ใน 02.py / 03.py เช่น "97_DE", "294_BA"
 SEL_ROOT = BASE_DIR / "output" / "selection"
 FEAT_DIR = BASE_DIR / "output" / "features"
 RANK_ROOT = BASE_DIR / "output" / "ranking"
