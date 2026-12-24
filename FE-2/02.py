@@ -1,15 +1,21 @@
 """
 02.py - แบ่ง window และสกัด feature แยกตาม domain และกลุ่มฟีเจอร์
 
-Input : ไฟล์เดียวจาก output/raw/ (จาก 01.py) เช่น 97_DE.csv, 294_BA.csv  คอลัมน์ time, value
-        เลือกที่ RAW_FILE ด้านล่าง หรือระบุตอนรัน:  python 02.py 294_DE.csv
-Output: output/features/<ชื่อไฟล์>_time_features.csv             Time domain
-        output/features/<ชื่อไฟล์>_frequency_features.csv        Frequency domain
-        output/features/<ชื่อไฟล์>_time_frequency_features.csv   Time-frequency domain
-        output/features/<ชื่อไฟล์>_all_features.csv              ทุก domain รวมกัน
-        output/features/<ชื่อไฟล์>_feature_groups.csv            feature -> domain -> category -> กลุ่ม
-        1 แถว = 1 window, ชื่อคอลัมน์นำหน้าด้วยช่อง เช่น DE_T3_rms, DE_TS1_ar_a1
-        ใน 03.py และ 04.py ให้ตั้ง STEM = "<ชื่อไฟล์>" เช่น STEM = "97_DE"
+Input : ไฟล์เดียวจาก output/raw/ (จาก 01.py) เช่น 20240527_CSPEED.csv  คอลัมน์ time, value, datetime
+        เลือกที่ RAW_FILE ด้านล่าง หรือระบุตอนรัน:  python 02.py 20240527_CSPEED
+Output: output/features/<STEM>_time_features.csv             Time domain
+        output/features/<STEM>_frequency_features.csv        Frequency domain
+        output/features/<STEM>_time_frequency_features.csv   Time-frequency domain
+        output/features/<STEM>_all_features.csv              ทุก domain รวมกัน
+        output/features/<STEM>_feature_groups.csv            feature -> domain -> category -> กลุ่ม
+        (สร้างเฉพาะ domain ที่อยู่ใน DOMAINS)
+        1 แถว = 1 window, ชื่อคอลัมน์นำหน้าด้วยช่อง เช่น CSPEED_T3_rms, CSPEED_TS1_ar_a1
+
+ค่าที่ใช้ร่วมกันทุกไฟล์ (ตั้งที่ไฟล์นี้ที่เดียว):
+  ขนาด window (WINDOW_FRACTION / WINDOW_SEC / WINDOW_POINTS, OVERLAP, MAX_MISSING)  -> 00.py, 06.py
+  domain ที่สกัด (DOMAINS)                                                          -> 03.py, 04.py, 05.py
+  การหาคาบของ TSA (TSA_PERIOD_S, TSA_ACF_MIN)                                       -> 00.py, 06.py
+  ฟังก์ชันสกัด feature ของ 1 window (compute_features)                             -> 06.py
 
 ============================== TIME DOMAIN ==============================
 จัดกลุ่มตาม Ahmed & Nandi (2020) Condition Monitoring with Vibration Signals, Ch. 3, Fig. 3.3
@@ -25,7 +31,7 @@ Statistical functions (T, 28)
   T26 Histogram lower bound, T27 Histogram upper bound, T28 Entropy     
 
 Advanced techniques
-  Time synchronous averaging (TSA, 6)  ต้องมี rpm                        3.3
+  Time synchronous averaging (TSA, 6)  คาบจาก rpm -> TSA_PERIOD_S -> autocorrelation ของ window   3.3
     TSA1 TSA energy ratio, TSA2 RES NA4, TSA3 RES NA4*, TSA4 DIFS FM4, TSA5 DIFS M6A, TSA6 DIFS M8A
   Time series regressive models (TS)                                    3.4
     AR(p) สัมประสิทธิ์ a1..ap + noise ratio, MA(q) b1..bq, ARMA(p,q), ARIMA(p,d,q)
@@ -85,15 +91,19 @@ except ImportError:
 # ---------------- ตั้งค่า ----------------
 BASE_DIR = Path(__file__).resolve().parent
 RAW_DIR = BASE_DIR / "output" / "raw"
-RAW_FILE = "20240527_CSPEED.csv"    # เลือก 1 ไฟล์ใน output/raw เช่น "97_DE.csv", "97_FE.csv", "294_BA.csv"
+RAW_FILE = "20240527_CSPEED.csv"    # เลือก 1 ไฟล์ใน output/raw (ชื่อจาก 01.py) เช่น "20240527_RTORQUE.csv"
 OUT_DIR = BASE_DIR / "output" / "features"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-WINDOW_FRACTION = 0.10  # ขนาด window = 10% ของความยาวสัญญาณ -> ได้ 10 windows (เมื่อ OVERLAP = 0)
-                        # ตั้งเป็น None ถ้าต้องการใช้จำนวนจุดคงที่จาก WINDOW_POINTS แทน
-WINDOW_POINTS = 2048    # ใช้เมื่อ WINDOW_FRACTION = None (2048 จุด ที่ 12 kHz ≈ 0.17 s)
+WINDOW_FRACTION = None # 0.10  # ขนาด window = 10% ของความยาวสัญญาณ -> ได้ 10 windows (เมื่อ OVERLAP = 0)
+                        # ตั้งเป็น None เพื่อใช้ WINDOW_SEC หรือ WINDOW_POINTS แทน
+WINDOW_SEC = 900       # ใช้เมื่อ WINDOW_FRACTION = None เช่น 900 (15 นาที ที่ 1 Hz -> 96 windows ต่อวัน)
+
+WINDOW_POINTS = 2048    # ใช้เมื่อ WINDOW_FRACTION และ WINDOW_SEC เป็น None
 OVERLAP = 0.0           # 0 = ไม่ซ้อนทับ (ลดปัญหา data leakage ตอนแบ่ง train/test)
 MAX_MISSING = 0.2       # ข้าม window ที่มีค่าหายเกินสัดส่วนนี้
+
+DOMAINS = ["time", "frequency", "time_frequency", "all"]   # domain ที่สกัดและบันทึก เช่น ["time"] = โดเมนเวลาอย่างเดียว
 
 # ---- Statistical functions (3.2) ----
 THRESHOLD_MODE = "absolute"   # "absolute" = ใช้ค่า τ ตรง ๆ (หน่วยเดียวกับสัญญาณ)
@@ -105,6 +115,8 @@ ENT_BINS = 64           # T28: จำนวนช่อง histogram ที่�
 
 # ---- Time synchronous averaging (3.3) ----
 TSA_MIN_REVS = 3        # ต้องมีอย่างน้อยกี่รอบใน window จึงคำนวณ TSA
+TSA_PERIOD_S = None     # คาบ (วินาที) เมื่อไม่มี rpm เช่น 60  (None = ประมาณจาก autocorrelation ของแต่ละ window)
+TSA_ACF_MIN = 0.2       # ค่า autocorrelation ขั้นต่ำของยอดที่ถือว่าเป็นคาบจริง
 REGULAR_ORDERS = [1, 2, 3]   # order ของความถี่หมุนที่ถือเป็น "regular" และตัดออกเพื่อสร้าง DIFS
 GEAR_TEETH = None       # จำนวนฟันเฟือง (ถ้ามี) -> ตัด mesh order และ sideband ±1 เพิ่ม
 MESH_HARMONICS = 2      # ตัด mesh harmonic 1..ค่านี้
@@ -154,6 +166,17 @@ STFT_NPERSEG = 256      # ความยาวช่วงย่อยของ
 
 
 # ---------------- Windowing ----------------
+def window_size(n_points: int, fs: float) -> int:
+    """ขนาด window (จำนวนจุด) ตาม WINDOW_FRACTION -> WINDOW_SEC -> WINDOW_POINTS"""
+    if WINDOW_FRACTION is not None:
+        if not 0 < WINDOW_FRACTION <= 1:
+            raise ValueError("WINDOW_FRACTION ต้องอยู่ในช่วง 0 ถึง 1")
+        return int(n_points * WINDOW_FRACTION)
+    if WINDOW_SEC is not None:
+        return int(round(WINDOW_SEC * fs))
+    return WINDOW_POINTS
+
+
 def window_starts(n_points: int, size: int, overlap: float) -> np.ndarray:
     if not 0 <= overlap < 1:
         raise ValueError("OVERLAP ต้องอยู่ในช่วง 0 ถึง < 1")
@@ -234,20 +257,48 @@ TSA_KEYS = ["TSA1_tsa_energy_ratio", "TSA2_res_na4", "TSA3_res_na4_star",
             "TSA4_difs_fm4", "TSA5_difs_m6a", "TSA6_difs_m8a"]
 
 
+def estimate_period(x: np.ndarray):
+    """ประมาณคาบ (จำนวนจุด) จาก autocorrelation: ยอดแรกหลังจากค่าตัดศูนย์ครั้งแรก"""
+    c = x - x.mean()
+    n = len(c)
+    F = np.fft.rfft(c, 2 * n)
+    acf = np.fft.irfft(F * np.conj(F))[: n // 2]
+    if acf[0] <= 0:
+        return None
+    acf = acf / acf[0]
+    neg = np.flatnonzero(acf < 0)
+    if not len(neg):
+        return None
+    lag = neg[0] + int(np.argmax(acf[neg[0]:]))
+    return float(lag) if acf[lag] >= TSA_ACF_MIN else None
+
+
+def tsa_period(x: np.ndarray, fs: float, rpm: float):
+    """คืน (จำนวนจุดต่อคาบ, ที่มาของคาบ) เรียงตาม rpm -> TSA_PERIOD_S -> ประมาณจาก autocorrelation"""
+    if rpm and not np.isnan(rpm):
+        return fs * 60 / rpm, f"rpm = {rpm:.0f}"
+    if TSA_PERIOD_S:
+        return fs * TSA_PERIOD_S, f"period = {TSA_PERIOD_S:g} s (TSA_PERIOD_S)"
+    T = estimate_period(x[~np.isnan(x)])
+    if T is None:
+        return None, "หาคาบจาก autocorrelation ไม่ได้ (สัญญาณไม่เป็นคาบชัด)"
+    return T, f"period = {T / fs:.4g} s (estimated from autocorrelation)"
+
+
 def tsa_features(x: np.ndarray, fs: float, rpm: float, state: dict) -> dict:
     """
-    แบ่งสัญญาณเป็นรอบตาม rpm แล้ว resample ทุกรอบให้มีจำนวนจุดเท่ากัน
+    แบ่งสัญญาณเป็นรอบ (คาบจาก tsa_period) แล้ว resample ทุกรอบให้มีจำนวนจุดเท่ากัน
       TSA  = ค่าเฉลี่ยของทุกรอบ (3.38)
       RES  = สัญญาณที่ซิงก์แล้ว − TSA (3.3.2)
       DIFS = TSA ที่ตัด regular orders (1X–3X และ mesh ถ้ามี) ออก (3.3.3)
     state เก็บ variance ของ RES จาก window ก่อนหน้า ใช้กับ NA4 และ NA4*
     """
     out = dict.fromkeys(TSA_KEYS, np.nan)
-    if not rpm or np.isnan(rpm):
-        return out
     x = x[~np.isnan(x)]
     x = x - x.mean()
-    T = fs * 60 / rpm                                      # จำนวนจุดต่อรอบ (ไม่จำเป็นต้องเป็นจำนวนเต็ม)
+    T, _ = tsa_period(x, fs, rpm)                          # จำนวนจุดต่อรอบ (ไม่จำเป็นต้องเป็นจำนวนเต็ม)
+    if T is None:
+        return out
     R = int(len(x) // T)
     L = int(round(T))
     if R < TSA_MIN_REVS or L < 8:
@@ -659,6 +710,62 @@ def read_rpm(stem: str, ch: str) -> float:
     return float(RPM_DEFAULT) if RPM_DEFAULT else np.nan
 
 
+# ---------------- feature ของ 1 window (ใช้ร่วมกับ 06.py) ----------------
+DOMAIN_FUNCS = {                                  # domain -> ฟังก์ชันที่ใช้
+    "time": ["statistical", "tsa", "ts_model", "filter", "stochastic"],
+    "frequency": ["freq", "envelope", "char_freq"],
+    "time_frequency": ["tf"],
+}
+_TEMPLATES = {}
+
+
+def _call(name: str, seg: np.ndarray, fs: float, rpm: float, ch: str, state: dict) -> dict:
+    return {
+        "statistical": lambda: statistical_features(seg),
+        "tsa": lambda: tsa_features(seg, fs, rpm, state),
+        "ts_model": lambda: ts_model_features(seg),
+        "filter": lambda: filter_features(seg, fs),
+        "stochastic": lambda: stochastic_features(seg, fs),
+        "freq": lambda: freq_features(seg, fs),
+        "envelope": lambda: envelope_features(seg, fs),
+        "char_freq": lambda: char_freq_features(seg, fs, rpm, ch),
+        "tf": lambda: tf_features(seg, fs),
+    }[name]()
+
+
+def _template(name: str, fs: float, rpm: float, ch: str) -> list:
+    """ชื่อ feature ของแต่ละฟังก์ชัน (ใช้เติม NaN เมื่อ window คำนวณไม่ได้ เช่น สัญญาณคงที่)"""
+    key = (name, fs, ch)
+    if key not in _TEMPLATES:
+        if name == "tsa":
+            _TEMPLATES[key] = TSA_KEYS
+        else:
+            demo = np.random.default_rng(0).standard_normal(max(2048, SP_N))
+            with np.errstate(all="ignore"):
+                _TEMPLATES[key] = list(_call(name, demo, fs, rpm, ch, {"res_var": [], "res_var0": None}))
+    return _TEMPLATES[key]
+
+
+def domain_funcs(domains=None) -> list:
+    """ฟังก์ชันที่ต้องเรียกสำหรับ domain ที่เลือก ("all" = ทุก domain)"""
+    domains = DOMAINS if domains is None else domains
+    if "all" in domains:
+        domains = list(DOMAIN_FUNCS)
+    return [f for d in DOMAIN_FUNCS if d in domains for f in DOMAIN_FUNCS[d]]
+
+
+def compute_features(seg: np.ndarray, fs: float, rpm: float, ch: str, tsa_state: dict, domains=None) -> dict:
+    """feature ทั้งหมดของ 1 window (ไม่มี prefix ช่อง) ฟังก์ชันไหนคำนวณไม่ได้ให้เป็น NaN"""
+    feats = {}
+    with np.errstate(all="ignore"):              # window ที่ค่าคงที่ -> หารศูนย์ได้ NaN/inf (03.py ตัดทิ้ง)
+        for name in domain_funcs(domains):
+            try:
+                feats.update(_call(name, seg, fs, rpm, ch, tsa_state))
+            except (ValueError, np.linalg.LinAlgError, FloatingPointError, IndexError, ZeroDivisionError):
+                feats.update(dict.fromkeys(_template(name, fs, rpm, ch), np.nan))
+    return feats
+
+
 def main():
     raw_name = sys.argv[1] if len(sys.argv) > 1 else RAW_FILE
     if not raw_name.endswith(".csv"):
@@ -667,72 +774,43 @@ def main():
     if not raw_file.exists():
         have = ", ".join(sorted(p.name for p in RAW_DIR.glob("*.csv") if not p.stem.endswith("_info")))
         raise FileNotFoundError(f"ไม่พบ {raw_file}\nไฟล์ที่มีใน raw: {have or '-'} (ให้รัน 01.py ก่อน)")
-    stem = raw_file.stem                                 # เช่น 97_DE
-    ch = stem.split("_")[-1]                             # เช่น DE (ใช้นำหน้าชื่อคอลัมน์)
+    stem = raw_file.stem                                 # เช่น 20240527_CSPEED
+    ch = stem.split("_")[-1]                             # เช่น CSPEED (ใช้นำหน้าชื่อคอลัมน์)
 
     signals = {ch: pd.read_csv(raw_file)}
     n_points = len(signals[ch])
     t = signals[ch]["time"].to_numpy()
     fs = 1 / np.median(np.diff(t))
 
-    if WINDOW_FRACTION is not None:
-        if not 0 < WINDOW_FRACTION <= 1:
-            raise ValueError("WINDOW_FRACTION ต้องอยู่ในช่วง 0 ถึง 1")
-        window_size = int(n_points * WINDOW_FRACTION)
-    else:
-        window_size = WINDOW_POINTS
-    starts = window_starts(n_points, window_size, OVERLAP)
+    size = window_size(n_points, fs)
+    starts = window_starts(n_points, size, OVERLAP)
 
     print(f"ไฟล์: {raw_file.name} (ช่อง {ch}) | {n_points:,} จุด | fs = {fs:,.3g} Hz")
-    print(f"Window = {window_size:,} จุด ({window_size / fs:.2f} s"
+    print(f"Window = {size:,} จุด ({size / fs:.2f} s"
           + (f", {WINDOW_FRACTION:.0%} ของสัญญาณ" if WINDOW_FRACTION else "")
           + f"), OVERLAP = {OVERLAP:.0%} -> {len(starts)} windows")
     print(f"Threshold mode = {THRESHOLD_MODE} (Willison τ={WAMP_P}, SSC τ={SSC_P})")
     rpm = read_rpm(stem, ch)
     bearing = BEARING_FOR_CH.get(ch, ch)
     print(f"rpm = {rpm:.0f} (1X = {rpm / 60:.2f} Hz), bearing = {bearing if bearing in BEARINGS else '-'}"
-          if not np.isnan(rpm) else "ไม่พบ rpm -> TSA1–TSA6 และ CF1–CF10 จะเป็น NaN (ตั้ง RPM_DEFAULT)")
+          if not np.isnan(rpm) else "ไม่พบ rpm -> TSA ใช้ " + (f"TSA_PERIOD_S = {TSA_PERIOD_S} s" if TSA_PERIOD_S
+                                    else "คาบจาก autocorrelation ของแต่ละ window") + ", CF1–CF10 จะเป็น NaN")
+    print(f"DOMAINS = {DOMAINS}")
     if pywt is None:
         print("ไม่พบ PyWavelets -> ข้าม TF1–TF9 และใช้ thresholding บนสัญญาณตรง ๆ (ติดตั้ง: pip install PyWavelets)")
 
     tsa_state = {"res_var": [], "res_var0": None}
-    # ชื่อ feature ของแต่ละฟังก์ชัน (ใช้เติม NaN เมื่อ window คำนวณไม่ได้ เช่น สัญญาณคงที่)
-    demo = np.random.default_rng(0).standard_normal(max(2048, SP_N))
-    templates = {}
-    with np.errstate(all="ignore"):
-        for func, args in [(statistical_features, ()), (ts_model_features, ()), (filter_features, (fs,)),
-                           (stochastic_features, (fs,)), (freq_features, (fs,)), (envelope_features, (fs,)),
-                           (char_freq_features, (fs, rpm, ch)), (tf_features, (fs,))]:
-            templates[func] = list(func(demo, *args))
-    templates[tsa_features] = TSA_KEYS
-
-    def safe(func, seg, *args):
-        try:
-            return func(seg, *args)
-        except (ValueError, np.linalg.LinAlgError, FloatingPointError, IndexError, ZeroDivisionError):
-            return dict.fromkeys(templates[func], np.nan)
-
     rows, skipped = [], 0
     for s in starts:
-        e = s + window_size
+        e = s + size
         segs = {ch: df["value"].to_numpy(dtype=float)[s:e] for ch, df in signals.items()}
         if any(np.isnan(seg).mean() > MAX_MISSING for seg in segs.values()):
             skipped += 1
             continue
         row = {"window": len(rows), "start_idx": int(s), "t_start": t[s], "t_end": t[e - 1]}
-        with np.errstate(all="ignore"):                  # window ที่ค่าคงที่ -> หารศูนย์ได้ NaN/inf (03.py ตัดทิ้ง)
-            for ch, seg in segs.items():
-                feats = {}
-                feats.update(safe(statistical_features, seg))
-                feats.update(safe(tsa_features, seg, fs, rpm, tsa_state))
-                feats.update(safe(ts_model_features, seg))
-                feats.update(safe(filter_features, seg, fs))
-                feats.update(safe(stochastic_features, seg, fs))
-                feats.update(safe(freq_features, seg, fs))
-                feats.update(safe(envelope_features, seg, fs))
-                feats.update(safe(char_freq_features, seg, fs, rpm, ch))
-                feats.update(safe(tf_features, seg, fs))
-                row.update({f"{ch}_{k}": v for k, v in feats.items()})
+        for ch, seg in segs.items():
+            feats = compute_features(seg, fs, rpm, ch, tsa_state)
+            row.update({f"{ch}_{k}": v for k, v in feats.items()})
         rows.append(row)
         print(f"  window {row['window']:>3} เสร็จ", end="\r")
 
@@ -751,6 +829,8 @@ def main():
 
     # ---------- บันทึกแยกตาม domain ----------
     for name, pattern in DOMAIN_PATTERNS.items():
+        if name not in DOMAINS:
+            continue
         cols = [c for c in feat_cols if re.match(pattern, c)]
         out_csv = OUT_DIR / f"{stem}_{name}_features.csv"
         result[meta_cols + cols].to_csv(out_csv, index=False)

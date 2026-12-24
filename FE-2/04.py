@@ -1,10 +1,11 @@
 """
 04.py - จัดอันดับ feature ของข้อมูล 1 ชุด (ไม่ใช้ label)
 
-Input : FE/output/selection/<STEM>/<set>/<STEM>_<set>_selected_features.csv  (feature ที่ผ่าน 03.py)
-        FE/output/features/<STEM>_<set>_features.csv                         (ค่า feature ก่อน normalize จาก 02.py)
-        เลือกที่ STEM ด้านล่าง หรือระบุตอนรัน:  python 04.py 97_DE
-Output: FE/output/ranking/<STEM>/
+Input : output/selection/<STEM>/<set>/<STEM>_<set>_selected_features.csv  (feature ที่ผ่าน 03.py)
+        output/features/<STEM>_<set>_features.csv                         (ค่า feature ก่อน normalize จาก 02.py)
+        <set> = domain ใน DOMAINS ของ 02.py
+        เลือกที่ STEM ด้านล่าง หรือระบุตอนรัน:  python 04.py 20240527_CSPEED
+Output: output/ranking/<STEM>/
           <STEM>_ranking_summary.csv
           <set>/  <STEM>_<set>_scores.csv            คะแนนและอันดับของทุกเกณฑ์ในไฟล์เดียว
                   แยก 5 ส่วน (อันดับของทุก feature, 1 = เหมาะที่สุด) แต่ละส่วนมี .csv และ .png
@@ -13,7 +14,7 @@ Output: FE/output/ranking/<STEM>/
                   <STEM>_<set>_3_Corr.csv / .png     ส่วนที่ 3 จัดอันดับด้วย Correlation อย่างเดียว
                   <STEM>_<set>_4_Rob.csv / .png      ส่วนที่ 4 จัดอันดับด้วย Robustness อย่างเดียว
                   <STEM>_<set>_5_overall.csv / .png  ส่วนที่ 5 อันดับรวม (ค่าเฉลี่ยอันดับของ 4 เกณฑ์)
-        ตัวอย่าง STEM = "97_DE" -> FE/output/ranking/97_DE/time/97_DE_time_5_overall.csv
+        ตัวอย่าง STEM = "20240527_CSPEED" -> output/ranking/20240527_CSPEED/time/20240527_CSPEED_time_5_overall.csv
 
 เกณฑ์จัดอันดับ (ไม่ต้องมี label):
   LS  Laplacian Score (He et al., 2005)  feature ที่รักษาโครงสร้างของข้อมูล  (ค่าน้อย = ดี)
@@ -27,6 +28,7 @@ Output: FE/output/ranking/<STEM>/
 ติดตั้งไลบรารี:  pip install numpy pandas matplotlib
 """
 
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -36,12 +38,15 @@ import pandas as pd
 
 # ---------------- ตั้งค่า ----------------
 BASE_DIR = Path(__file__).resolve().parent
-STEM = "20240527_CSPEED"           # ชื่อไฟล์เดียวกับที่ใช้ใน 02.py / 03.py เช่น "97_DE", "294_BA"
+STEM = "20240527_CSPEED"           # ชื่อไฟล์เดียวกับที่ใช้ใน 02.py / 03.py เช่น "20240527_RTORQUE"
 SEL_ROOT = BASE_DIR / "output" / "selection"
 FEAT_DIR = BASE_DIR / "output" / "features"
 RANK_ROOT = BASE_DIR / "output" / "ranking"
 
-FEATURE_SETS = ["time", "frequency", "time_frequency", "all"]   # "all" = ทุก domain รวมกัน
+_spec = importlib.util.spec_from_file_location("fe02", BASE_DIR / "02.py")
+_fe02 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_fe02)
+FEATURE_SETS = [d for d in _fe02.DOMAIN_PATTERNS if d in _fe02.DOMAINS]   # ชุดเดียวกับที่ 02.py บันทึก
 WEIGHTS = {"LS": 1, "Mon": 1, "Corr": 1, "Rob": 1}
                         # น้ำหนักของแต่ละเกณฑ์ในอันดับรวม (ตั้ง 0 เพื่อไม่ใช้เกณฑ์นั้น)
                         # ข้อมูลที่ไม่มีแนวโน้มตามเวลา (เช่น สภาพปกติช่วงสั้น) ควรตั้ง Mon, Corr = 0

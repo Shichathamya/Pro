@@ -1,16 +1,16 @@
 """
 03.py - Feature selection ขั้นต้น: normalize + กรอง correlation (ตามขั้นตอนของ Sánchez et al., 2024)
 
-Input : FE/output/features/<STEM>_time_features.csv, _frequency_features.csv, _time_frequency_features.csv, _all_features.csv (จาก 02.py)
-        เลือกที่ STEM ด้านล่าง หรือระบุตอนรัน:  python 03.py 97_DE
-Output: FE/output/selection/<STEM>/   (ทำแยกกันตาม Feature Set)
+Input : output/features/<STEM>_<set>_features.csv (จาก 02.py)  <set> = domain ใน DOMAINS ของ 02.py
+        เลือกที่ STEM ด้านล่าง หรือระบุตอนรัน:  python 03.py 20240527_CSPEED
+Output: output/selection/<STEM>/   (ทำแยกกันตาม Feature Set)
           <STEM>_selection_summary.csv                สรุปจำนวน feature ของแต่ละชุด
           time/       <STEM>_time_selected_features.csv, <STEM>_time_removed_features.csv,
                       <STEM>_time_scaler.csv, <STEM>_time_corr_before.png, <STEM>_time_corr_after.png
           frequency/  <STEM>_frequency_... (ไฟล์ชุดเดียวกัน)
           time_frequency/  <STEM>_time_frequency_... (ไฟล์ชุดเดียวกัน)
           all/        <STEM>_all_... (ทุก domain รวมกัน)
-        ตัวอย่าง STEM = "97_DE" -> FE/output/selection/97_DE/time/97_DE_time_selected_features.csv
+        ตัวอย่าง STEM = "20240527_CSPEED" -> output/selection/20240527_CSPEED/time/20240527_CSPEED_time_selected_features.csv
 
 ขั้นตอน:
   1) ตัด feature ที่มีค่า NaN/inf หรือแทบคงที่ (variance ≈ 0)
@@ -22,6 +22,7 @@ Output: FE/output/selection/<STEM>/   (ทำแยกกันตาม Feature
 ติดตั้งไลบรารี:  pip install numpy pandas matplotlib
 """
 
+import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -32,7 +33,7 @@ import pandas as pd
 
 # ---------------- ตั้งค่า ----------------
 BASE_DIR = Path(__file__).resolve().parent
-STEM = "20240527_CSPEED"           # ชื่อไฟล์จาก 02.py (ไม่รวม _time_features.csv) เช่น "97_DE", "294_BA"
+STEM = "20240527_CSPEED"           # ชื่อไฟล์จาก 02.py (ไม่รวม _time_features.csv) เช่น "20240527_RTORQUE"
 FEAT_DIR = BASE_DIR / "output" / "features"
 SEL_ROOT = BASE_DIR / "output" / "selection"
 
@@ -72,7 +73,7 @@ PREFIX_ORDER = {"T": 0, "F": 0, "TF": 0, "TSA": 1, "TS": 1, "FB": 1, "SP": 1, "E
 
 
 def id_key(col: str):
-    """ลำดับความสำคัญจากชื่อคอลัมน์ เช่น DE_T4_rms -> (0, 0, 4); feature ที่ไม่มี ID ไว้ท้ายสุด"""
+    """ลำดับความสำคัญจากชื่อคอลัมน์ เช่น CSPEED_T4_peak_to_peak -> (0, 0, 4); feature ที่ไม่มี ID ไว้ท้ายสุด"""
     m = re.match(r"^[A-Z]+_([A-Z]+)(\d+)", col)
     if not m or m.group(1) not in PREFIX_ORDER:
         return (1, 0, 0, col)
@@ -116,12 +117,16 @@ def plot_corr(corr: pd.DataFrame, title: str, path: Path):
     plt.close(fig)
 
 
-FEATURE_SETS = {               # ชื่อชุด (domain) -> รูปแบบชื่อคอลัมน์ (ทำ selection แยกกัน) ต้องตรงกับ 02.py
-    "time": r"^[A-Z]+_(TSA|TS|FB|SP|T)\d",
-    "frequency": r"^[A-Z]+_(F|EN|CF)\d",
-    "time_frequency": r"^[A-Z]+_TF\d",
-    "all": r"^[A-Z]+_[A-Z]+\d",            # ทุก domain รวมกัน
-}
+def load_02():
+    """โหลด 02.py เป็น module (ชื่อไฟล์ขึ้นต้นด้วยตัวเลข จึง import ตรง ๆ ไม่ได้)"""
+    spec = importlib.util.spec_from_file_location("fe02", BASE_DIR / "02.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_fe02 = load_02()
+FEATURE_SETS = {k: v for k, v in _fe02.DOMAIN_PATTERNS.items() if k in _fe02.DOMAINS}   # ชุดเดียวกับที่ 02.py บันทึก
 
 
 def select_set(stem: str, name: str, ch: str, X: pd.DataFrame, meta: pd.DataFrame,
@@ -198,7 +203,7 @@ def main():
         cols = [c for c in df.columns if re.match(pattern, c)]
         if len(df) < 3:
             raise ValueError(f"{in_csv.name} มีข้อมูลแค่ {len(df)} แถว ต้องมีอย่างน้อย 3 แถว")
-        channels = sorted({c.split("_")[0] for c in cols})        # เช่น ["DE", "FE"] หาอัตโนมัติจากชื่อคอลัมน์
+        channels = sorted({c.split("_")[0] for c in cols})        # เช่น ["CSPEED"] หาอัตโนมัติจากชื่อคอลัมน์
         for ch in channels:                                        # กรองแยกทีละช่อง
             ch_cols = [c for c in cols if c.startswith(f"{ch}_")]
             summary.append(select_set(stem, name, ch, df[ch_cols], meta, len(channels) > 1))

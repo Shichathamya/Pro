@@ -17,7 +17,7 @@ Output: pict/<ชื่อไฟล์>.png                         กราฟ
             S2_counting.png                         Zero crossing, Slope sign change, Willison amplitude (ช่วงขยาย)
             S3_factors_moments.png                  ค่าไร้หน่วย: factor 5 ตัว + skewness, kurtosis, HOM5–9, cumulant
             S4_table.png                            ตารางค่า T1–T28
-            A1_tsa.png                              Time synchronous averaging (rpm, TSA_PERIOD_S หรือคาบจาก autocorrelation)
+            A1_tsa.png                              Time synchronous averaging (คาบจาก 02.tsa_period: rpm -> TSA_PERIOD_S -> autocorrelation)
             A2_time_series.png                      Time series regressive models (AR)
             A3_demodulation.png                     Filter-based: Demodulation (envelope)
             A4_prony.png                            Filter-based: Prony model
@@ -27,8 +27,8 @@ Output: pict/<ชื่อไฟล์>.png                         กราฟ
 วิธีเลือกไฟล์:
   แก้ RAW_FILE ด้านล่าง หรือระบุตอนรัน:  python 00.py 20240522_RTORQUE
 
-ค่าที่ใช้ (ขนาด window, อันดับ AR, Prony, embedding, wavelet ฯลฯ) อ่านจาก 02.py
-เพื่อให้กราฟตรงกับ feature ที่ 02.py คำนวณ
+ค่าที่ใช้ (ขนาด window, คาบ TSA, อันดับ AR, Prony, embedding, wavelet ฯลฯ) อ่านจาก 02.py
+เพื่อให้กราฟตรงกับ feature ที่ 02.py คำนวณ (แก้ค่าเหล่านี้ที่ 02.py ที่เดียว)
 """
 
 import importlib.util
@@ -52,8 +52,6 @@ RAW_FILE = "20240527_CSPEED.csv"   # เลือก 1 ไฟล์ใน output
 PLOT_ADVANCED = True    # สร้าง folder ของแต่ละ window พร้อมกราฟ Advanced techniques
 WINDOWS = None          # window ที่จะสร้าง เช่น [0, 5, 9]  (None = ทุก window)
 ZOOM_POINTS = 300       # จำนวนจุดที่แสดงในกราฟ demodulation และ time series
-TSA_PERIOD_S = None     # คาบ (วินาที) ที่ใช้ทำ TSA เมื่อไม่มี rpm เช่น 60  (None = ประมาณจาก autocorrelation)
-TSA_ACF_MIN = 0.2       # ค่า autocorrelation ขั้นต่ำของยอดที่ถือว่าเป็นคาบจริง
 SHOW = True             # เปิดหน้าต่างกราฟสัญญาณทั้งชุดหลังรันเสร็จ
 
 
@@ -87,33 +85,6 @@ def plot_raw(df: pd.DataFrame, stem: str):
     fig.savefig(out, dpi=130)
     print(f"บันทึกรูป: {out}")
     return fig
-
-
-# ---------------- คาบที่ใช้ทำ TSA ----------------
-def estimate_period(x: np.ndarray, fs: float):
-    """ประมาณคาบ (จำนวนจุด) จาก autocorrelation: ยอดแรกหลังจากค่าตัดศูนย์ครั้งแรก"""
-    c = x - x.mean()
-    n = len(c)
-    F = np.fft.rfft(c, 2 * n)
-    acf = np.fft.irfft(F * np.conj(F))[: n // 2]
-    acf = acf / acf[0]
-    neg = np.flatnonzero(acf < 0)
-    if not len(neg):
-        return None
-    lag = neg[0] + int(np.argmax(acf[neg[0]:]))
-    return float(lag) if acf[lag] >= TSA_ACF_MIN else None
-
-
-def tsa_period(seg, fs, rpm):
-    """คืน (จำนวนจุดต่อคาบ, ที่มาของคาบ) เรียงตาม rpm -> TSA_PERIOD_S -> ประมาณจาก autocorrelation"""
-    if rpm and not np.isnan(rpm):
-        return fs * 60 / rpm, f"rpm = {rpm:.0f}"
-    if TSA_PERIOD_S:
-        return fs * TSA_PERIOD_S, f"period = {TSA_PERIOD_S:g} s (TSA_PERIOD_S)"
-    T = estimate_period(seg, fs)
-    if T is None:
-        return None, "หาคาบจาก autocorrelation ไม่ได้ (สัญญาณไม่เป็นคาบชัด)"
-    return T, f"period = {T / fs:.4g} s (estimated from autocorrelation)"
 
 
 # ---------------- กราฟของ 1 window ----------------
@@ -277,7 +248,7 @@ def plot_window(seg, tseg, fs, rpm, m, out: Path, tag: str, stat_rows=None):
         save(fig, out / "S4_table.png")
 
     def p_tsa():
-        T, src = tsa_period(seg, fs, rpm)
+        T, src = m.tsa_period(seg, fs, rpm)
         if T is None:
             return src
         R, L = int(len(x) // T), int(round(T))
@@ -422,7 +393,7 @@ def plot_advanced(df: pd.DataFrame, stem: str, m):
     v = df["value"].to_numpy(dtype=float)
     fs = 1 / np.median(np.diff(t))
     n_points = len(v)
-    size = int(n_points * m.WINDOW_FRACTION) if m.WINDOW_FRACTION else m.WINDOW_POINTS
+    size = m.window_size(n_points, fs)
     starts = m.window_starts(n_points, size, m.OVERLAP)
     rpm = m.read_rpm(stem, stem.split("_")[-1])
     idx = list(range(len(starts))) if WINDOWS is None else [w for w in WINDOWS if w < len(starts)]
@@ -432,7 +403,7 @@ def plot_advanced(df: pd.DataFrame, stem: str, m):
     width = max(2, len(str(len(starts) - 1)))
     print(f"\nwindow = {size:,} จุด ({size / fs:.2f} s) -> {len(starts)} windows, สร้าง folder {len(idx)} window")
     if not (rpm and not np.isnan(rpm)):
-        print("ไม่มี rpm -> TSA ใช้ " + (f"TSA_PERIOD_S = {TSA_PERIOD_S} s" if TSA_PERIOD_S
+        print("ไม่มี rpm -> TSA ใช้ " + (f"TSA_PERIOD_S = {m.TSA_PERIOD_S} s" if m.TSA_PERIOD_S
                                         else "คาบที่ประมาณจาก autocorrelation ของแต่ละ window"))
 
     # A0: การแบ่ง window

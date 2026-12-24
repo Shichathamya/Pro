@@ -18,6 +18,7 @@ Output: output/ranking/<STEM>/<set>/<STEM>_<set>_6_best_vs_worst.png   รวม
 ติดตั้งไลบรารี:  pip install numpy pandas matplotlib
 """
 
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -30,16 +31,23 @@ BASE_DIR = Path(__file__).resolve().parent
 STEM = "20240527_CSPEED"
 FEAT_DIR = BASE_DIR / "output" / "features"
 RANK_ROOT = BASE_DIR / "output" / "ranking"
-FEATURE_SETS = ["time", "frequency", "time_frequency", "all"]
 CRITERIA = ["Mon", "Corr", "Rob", "LS"]     # เกณฑ์ที่จะวาด (ลบออกได้)
-SMOOTH = 3                                  # ต้องเท่ากับ SMOOTH ใน 04.py
-
-HIGHER_BETTER = {"LS": False, "Mon": True, "Corr": True, "Rob": True}
-NAME = {"LS": "Laplacian Score", "Mon": "Monotonicity", "Corr": "Correlation", "Rob": "Robustness"}
 
 
-def smooth(x: np.ndarray, w: int) -> np.ndarray:
-    return pd.Series(x).rolling(w, center=True, min_periods=1).mean().to_numpy()
+def _load(name: str, file: str):
+    spec = importlib.util.spec_from_file_location(name, BASE_DIR / file)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# ค่าเหล่านี้อ่านจาก 04.py เพื่อให้ตรงกับการจัดอันดับ (แก้ที่ 04.py ที่เดียว)
+_fe04 = _load("fe04", "04.py")
+FEATURE_SETS = _fe04.FEATURE_SETS             # มาจาก DOMAINS ของ 02.py
+SMOOTH = _fe04.SMOOTH
+HIGHER_BETTER = _fe04.CRITERIA
+NAME = _fe04.CRITERIA_NAME
+smooth = _fe04.smooth
 
 
 def pick(scores: pd.DataFrame, c: str):
