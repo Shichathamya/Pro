@@ -26,7 +26,7 @@ DATA_FILE = BASE_DIR / "dataset" / "Data-ML-Inverter fault.xlsx"
 OUT_DIR = BASE_DIR / "output" / "raw"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-SHEETS = ["27"]              # sheet ที่จะอ่าน, None = ทุก sheet
+SHEETS = ["5"]              # sheet ที่จะอ่าน, None = ทุก sheet
 TIME_COL = "Time"
 TIME_FORMAT = "%d-%b-%y %H:%M:%S"   # รูปแบบเวลาเมื่อเก็บเป็นข้อความ เช่น 22-May-24 00:00:00
 FS_EXPECTED = 1.0           # Hz (ข้อมูลทีละ 1 วินาที) ใช้สร้างแกนเวลาที่สม่ำเสมอ

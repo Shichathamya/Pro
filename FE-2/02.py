@@ -91,13 +91,13 @@ except ImportError:
 # ---------------- ตั้งค่า ----------------
 BASE_DIR = Path(__file__).resolve().parent
 RAW_DIR = BASE_DIR / "output" / "raw"
-RAW_FILE = "20240527_CSPEED.csv"    # เลือก 1 ไฟล์ใน output/raw (ชื่อจาก 01.py) เช่น "20240527_RTORQUE.csv"
+RAW_FILE = "20240605_RTORQUE.csv"    # เลือก 1 ไฟล์ใน output/raw (ชื่อจาก 01.py) เช่น "20240527_RTORQUE.csv"
 OUT_DIR = BASE_DIR / "output" / "features"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 WINDOW_FRACTION = None # 0.10  # ขนาด window = 10% ของความยาวสัญญาณ -> ได้ 10 windows (เมื่อ OVERLAP = 0)
                         # ตั้งเป็น None เพื่อใช้ WINDOW_SEC หรือ WINDOW_POINTS แทน
-WINDOW_SEC = 900       # ใช้เมื่อ WINDOW_FRACTION = None เช่น 900 (15 นาที ที่ 1 Hz -> 96 windows ต่อวัน)
+WINDOW_SEC = 600       # ใช้เมื่อ WINDOW_FRACTION = None เช่น 900 (15 นาที ที่ 1 Hz -> 96 windows ต่อวัน)
 
 WINDOW_POINTS = 2048    # ใช้เมื่อ WINDOW_FRACTION และ WINDOW_SEC เป็น None
 OVERLAP = 0.0           # 0 = ไม่ซ้อนทับ (ลดปัญหา data leakage ตอนแบ่ง train/test)

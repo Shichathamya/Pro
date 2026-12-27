@@ -47,7 +47,7 @@ RAW_DIR = BASE_DIR / "output" / "raw"
 PICT_DIR = BASE_DIR / "pict"
 PICT_DIR.mkdir(parents=True, exist_ok=True)
 
-RAW_FILE = "20240527_CSPEED.csv"   # เลือก 1 ไฟล์ใน output/raw    20240608_RSPEED  20240608_CSPEED
+RAW_FILE = "20240608_RTORQUE.csv"   # เลือก 1 ไฟล์ใน output/raw    20240608_RSPEED  20240608_CSPEED
 
 PLOT_ADVANCED = True    # สร้าง folder ของแต่ละ window พร้อมกราฟ Advanced techniques
 WINDOWS = None          # window ที่จะสร้าง เช่น [0, 5, 9]  (None = ทุก window)

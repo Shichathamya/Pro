@@ -33,7 +33,7 @@ import pandas as pd
 
 # ---------------- ตั้งค่า ----------------
 BASE_DIR = Path(__file__).resolve().parent
-STEM = "20240527_CSPEED"           # ชื่อไฟล์จาก 02.py (ไม่รวม _time_features.csv) เช่น "20240527_RTORQUE"
+STEM = "20240605_RTORQUE"           # ชื่อไฟล์จาก 02.py (ไม่รวม _time_features.csv) เช่น "20240527_RTORQUE"
 FEAT_DIR = BASE_DIR / "output" / "features"
 SEL_ROOT = BASE_DIR / "output" / "selection"
 

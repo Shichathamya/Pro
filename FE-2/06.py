@@ -55,7 +55,7 @@ warnings.filterwarnings("ignore")
 
 # ---------------- ตั้งค่า ----------------
 BASE_DIR = Path(__file__).resolve().parent
-STEMS = ["20240527_CSPEED"]
+STEMS = ["20240605_RTORQUE"]
 RAW_DIR = BASE_DIR / "output" / "raw"
 FEAT_DIR = BASE_DIR / "output" / "features"
 RANK_ROOT = BASE_DIR / "output" / "ranking"

@@ -32,7 +32,7 @@ import pandas as pd
 
 # ---------------- ตั้งค่า ----------------
 BASE_DIR = Path(__file__).resolve().parent
-STEMS = ["20240527_CSPEED"]
+STEMS = ["20240605_RTORQUE"]
 FEAT_DIR = BASE_DIR / "output" / "features"
 EVAL_ROOT = BASE_DIR / "output" / "evaluation"
 
